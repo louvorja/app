@@ -12,8 +12,6 @@
     "
     @minimize="$modules.minimize(module_id)"
     @resize="resize"
-    :slot-left-style="{ width: compact ? 0 : (width / 100) * 60 + 'px' }"
-    :slot-right-style="{ width: compact ? width : (width / 100) * 40 + 'px' }"
     :index="loading"
   >
     <template v-slot:customize>
@@ -50,259 +48,280 @@
       <LScreenBtn module="bible" />
     </template>
 
+    <!-- Cabeçalho: versão, modo bilíngue e histórico -->
     <template v-slot:header>
-      <l-select
-        :label="t('version')"
-        v-model="bible.id_bible_version"
-        :items="versions_list ?? []"
-        item-value="value"
-        item-title="title"
-      />
+      <div class="bible-header">
+        <v-select
+          v-model="bible.id_bible_version"
+          :items="versions_list"
+          item-value="value"
+          item-title="title"
+          :label="t('version')"
+          variant="outlined"
+          density="compact"
+          hide-details
+          class="bible-header__version"
+        />
+        <v-checkbox-btn
+          v-if="!compact"
+          v-model="show_history"
+          :label="t('show_history')"
+          density="compact"
+          class="bible-header__history"
+        />
+      </div>
 
-      <l-select
-        :label="t('bilingual_mode')"
-        v-model="secondaryLang"
-        :items="secondaryLangOptions"
-        item-value="value"
-        item-title="title"
-      />
-
-      <!-- Os campos abaixo serão exibidos apenas no mobile / reolução pequena -->
-      <div v-if="compact">
-        <div class="my-2" />
-        <l-select
-          :label="t('book')"
+      <!-- Mobile: livro, capítulo e versículos em seletores -->
+      <div v-if="compact" class="bible-compact-fields">
+        <v-autocomplete
           v-model="bible.id_bible_book"
           :items="books ?? []"
           item-value="id_bible_book"
           item-title="name"
-          item-subtitle="abbreviation"
-          icon="mdi-book-open-page-variant"
+          :custom-filter="bookFilter"
+          auto-select-first
+          :label="t('book')"
+          prepend-inner-icon="mdi-book-open-page-variant"
+          variant="outlined"
+          density="compact"
+          hide-details
         />
-        <div class="my-2" />
-        <l-select
-          :label="t('chapter')"
-          v-model="bible.chapter"
-          :items="chaptersList()"
-          item-value="id"
-          item-title="value"
-          icon="mdi-bookmark"
-        />
-        <div class="my-2" />
-        <l-select
-          :label="t('verses')"
-          v-model="bible_verses"
-          :items="versesList()"
-          item-value="id"
-          item-title="value"
-          multiple
-          icon="mdi-format-list-numbered"
-        />
+        <div class="bible-compact-fields__row">
+          <v-select
+            v-model="bible.chapter"
+            :items="chaptersList()"
+            item-value="id"
+            item-title="value"
+            :label="t('chapter')"
+            prepend-inner-icon="mdi-bookmark"
+            variant="outlined"
+            density="compact"
+            hide-details
+          />
+          <v-menu :close-on-content-click="false" location="bottom end">
+            <template v-slot:activator="{ props }">
+              <button v-bind="props" type="button" class="bible-verses-trigger">
+                <v-icon icon="mdi-format-list-numbered" size="18" />
+                <span class="bible-verses-trigger__text">{{ versesSummary }}</span>
+                <v-icon icon="mdi-chevron-down" size="18" />
+              </button>
+            </template>
+            <v-card class="bible-verses-options" rounded="lg">
+              <v-checkbox-btn
+                v-for="v in versesList()"
+                :key="v.id"
+                :model-value="bible.verses.includes(v.id)"
+                :label="String(v.value)"
+                density="compact"
+                @update:model-value="toggleVerse(v.id)"
+              />
+            </v-card>
+          </v-menu>
+        </div>
       </div>
     </template>
 
-    <template v-slot:left>
-      <div v-if="!compact" class="d-flex flex-row h-100">
-        <!-- Combined Book Selection Area -->
-        <div class="w-70 h-100 d-flex flex-column pt-2">
-          <!-- Book Search Menu (inline above book list) -->
-          <div style="flex-shrink: 0" class="ps-4 pe-1">
-            <l-select
-              :label="t('book')"
+    <div class="bible-layout" :class="{ 'bible-layout--compact': compact }" :style="{ height: height ? `${height}px` : '100%' }">
+      <template v-if="!compact">
+        <!-- Coluna Livros -->
+        <div class="bible-col bible-col--books">
+          <div class="bible-col__search">
+            <v-autocomplete
               v-model="bible.id_bible_book"
               :items="books ?? []"
               item-value="id_bible_book"
               item-title="name"
-              item-subtitle="abbreviation"
-              icon="mdi-book-open-page-variant"
+          :custom-filter="bookFilter"
+          auto-select-first
+              :placeholder="t('book')"
+              prepend-inner-icon="mdi-book-open-page-variant"
+              variant="outlined"
+              density="compact"
+              hide-details
             />
           </div>
-
-          <!-- Book Grid List -->
-          <div
-            :style="`height: ${height - 65}px`"
-            class="overflow-auto d-flex flex-row flex-wrap justify-center align-content-start px-2 mt-2"
-          >
+          <div class="bible-col__grid">
             <v-skeleton-loader
               v-for="n in 10"
-              :key="n"
               v-show="loading_book"
-              class="ma-1"
-              :height="80"
-              :width="100"
+              :key="n"
+              class="bible-card"
+              width="100"
+              height="80"
             />
-            <v-card
-              v-for="book in books"
-              :key="book.id_bible_book"
-              :color="book.color"
-              class="ma-1 d-flex align-center flex-column"
-              :height="80"
-              :width="100"
-              hover
-              :variant="
-                book.id_bible_book == bible.id_bible_book ? 'flat' : 'tonal'
-              "
-              @click="selBook(book.id_bible_book)"
-              :id="`listBook_${book.id_bible_book}`"
+            <button
+              v-for="b in books"
+              :id="`listBook_${b.id_bible_book}`"
+              :key="b.id_bible_book"
+              type="button"
+              class="bible-card bible-card--book"
+              :class="b.id_bible_book == bible.id_bible_book ? 'is-filled' : 'is-tonal'"
+              :style="cardColors(b.color)"
+              :title="b.name"
+              @click="selBook(b.id_bible_book)"
             >
-              <v-card-title
-                class="flex-grow-1 pa-0 ma-0 text-h4 d-flex align-center"
-              >
-                {{ book.abbreviation }}
-              </v-card-title>
-              <v-card-text
-                class="flex-grow-0 pa-0 px-1 ma-0 text-caption text-truncate text-center w-100"
-              >
-                {{ book.name }}
-              </v-card-text>
-            </v-card>
+              <span class="bible-card__abbr">{{ b.abbreviation }}</span>
+              <span class="bible-card__name">{{ b.name }}</span>
+            </button>
           </div>
         </div>
 
-        <!-- compoenente dos versiculos -->
-        <div class="w-30 h-100 d-flex flex-column pt-2">
-          <!-- Chapter Search Menu (inline above chapter list) -->
-          <div style="flex-shrink: 0" class="px-1">
-            <l-select
-              :label="t('chapter')"
-              v-model="bible.chapter"
-              :items="chaptersList()"
-              item-value="id"
-              item-title="value"
-              icon="mdi-bookmark"
-            />
-          </div>
-
-          <!-- Chapter Grid List -->
-          <div
-            :style="`height: ${height - 65}px`"
-            class="overflow-auto d-flex flex-row flex-wrap justify-center align-content-start px-2 mt-2"
-          >
-            <v-skeleton-loader
-              v-for="n in 10"
-              :key="n"
-              v-show="loading_book"
-              class="ma-1"
-              :height="40"
-              :width="40"
-            />
-            <v-card
+        <!-- Coluna Capítulos -->
+        <div class="bible-col bible-col--chapters">
+          <div class="bible-col__grid">
+            <button
               v-for="chapter in chapters"
-              :key="chapter"
-              :color="book?.color"
-              class="ma-1 d-flex align-center flex-column"
-              :height="40"
-              :width="40"
-              hover
-              :variant="chapter == bible.chapter ? 'flat' : 'tonal'"
-              @click="selChapter(chapter)"
               :id="`listChapter_${chapter}`"
+              :key="chapter"
+              type="button"
+              class="bible-card bible-card--chapter"
+              :class="chapter == bible.chapter ? 'is-filled' : 'is-tonal'"
+              :style="cardColors(book?.color)"
+              @click="selChapter(chapter)"
             >
-              <v-card-title
-                class="flex-grow-1 pa-0 ma-0 d-flex align-center font-weight-regular"
-                style="font-size: 16px"
-              >
-                {{ chapter }}
-              </v-card-title>
-            </v-card>
+              {{ chapter }}
+            </button>
           </div>
+        </div>
+      </template>
+
+      <!-- Coluna Versículos -->
+      <div class="bible-col bible-col--verses">
+        <div v-if="!compact" class="bible-col__search">
+          <v-text-field
+            v-model="verse_filter"
+            :placeholder="t('locate')"
+            prepend-inner-icon="mdi-magnify"
+            variant="outlined"
+            density="compact"
+            hide-details
+            clearable
+          />
+          <v-checkbox-btn
+            v-if="verse_filter"
+            v-model="filterNavigateOnly"
+            :label="t('filter_navigate_only')"
+            density="compact"
+          />
+        </div>
+        <div class="bible-col__verses-list">
+          <div v-show="loading_book || loading_verses" class="pa-3">
+            <v-skeleton-loader type="list-item-two-line@3" />
+          </div>
+          <div v-show="!loading_book && !loading_verses" class="bible-verses-list">
+            <div
+              v-for="(verse, num) in filteredVerses"
+              :id="`listVerse_${num}`"
+              :key="num"
+              class="bible-verse"
+              :class="{ 'bible-verse--active': bible.verses.includes(+num) }"
+              role="button"
+              tabindex="0"
+              @click="selVerse($event, num)"
+              @keydown.enter.prevent="selVerse($event, num)"
+            >
+              <span class="bible-verse__num">{{ num }}</span>
+              <span class="bible-verse__text" v-html="verse"></span>
+            </div>
+          </div>
+        </div>
+        <!-- Prévia da projeção (desktop; no mobile quase nunca há 2ª tela) -->
+        <div v-if="!compact" class="bible-col__preview">
+          <Screen :height="160" />
         </div>
       </div>
-    </template>
 
-    <template v-slot:right>
-      <div class="d-flex flex-row h-100 pt-2">
-        <div
-          :style="{
-            height: height + 'px',
-            width: (compact ? width : (width / 100) * 40) + 'px',
-          }"
-        >
-          <!-- Verse Search Menu (above verse list) -->
-          <div class="ps-1 pe-4 pb-3" style="flex-shrink: 0">
-            <l-select
-              :label="t('verses')"
-              v-if="!compact"
-              v-model="bible_verses"
-              :items="versesList()"
-              item-value="id"
-              item-title="value"
-              multiple
-              icon="mdi-format-list-numbered"
-            />
+      <!-- Coluna Histórico -->
+      <div v-if="!compact && show_history" class="bible-col bible-col--history">
+        <div class="bible-history__title">{{ t("history") }}</div>
+        <div class="bible-history__list">
+          <div v-if="!history.length" class="bible-history__empty">
+            {{ t("no_history") }}
           </div>
-
-          <div :style="`height: ${compact ? height - 78 : height / 2 - 30}px;`" class="mt-2">
-            <v-skeleton-loader
-              v-show="loading_book || loading_verses"
-              type="list-item-two-line"
-            />
-            <v-list class="overflow h-100 ma-0 pa-0 no-select" width="100%">
-              <v-list-item
-                v-for="(verse, num) in verses"
-                :key="num"
-                link
-                variant="flat"
-                :value="verse"
-                :active="bible.verses.includes(+num)"
-                @click="selVerse($event, num)"
-                density="compact"
-                :id="`listVerse_${num}`"
-              >
-                <template v-slot:prepend>
-                  <v-chip class="mr-2">{{ num }}</v-chip>
-                </template>
-
-                <div v-html="verse" class="text-caption"></div>
-              </v-list-item>
-            </v-list>
+          <div
+            v-for="(entry, idx) in history"
+            :key="entry.opened_at"
+            class="bible-history-item"
+            :class="{ 'bible-history-item--selected': history_selected === idx }"
+            :title="t('history_hint')"
+            @click="history_selected = idx"
+            @dblclick="loadHistoryEntry(entry)"
+          >
+            <div class="bible-history-item__ref">{{ entry.scriptural_reference }}</div>
+            <div class="bible-history-item__text">{{ truncate(entry.text, 90) }}</div>
           </div>
-          <div style="height: 48px">
-            <v-toolbar density="compact">
-              <v-spacer />
-              <v-divider vertical />
-              <v-btn
-                :disabled="
-                  !(select_bible?.verses && select_bible.verses.length > 0)
-                "
-                variant="text"
-                size="small"
-                icon="mdi-chevron-left "
-                @click="prevVerse()"
-                @shortkey="prevVerse()"
-                v-shortkey="['arrowleft']"
-              />
-              <v-btn
-                :disabled="
-                  !(select_bible?.verses && select_bible.verses.length > 0)
-                "
-                variant="text"
-                size="small"
-                icon="mdi-chevron-right "
-                @click="nextVerse()"
-                @shortkey="nextVerse()"
-                v-shortkey="['arrowright']"
-              />
-              <v-divider vertical />
-              <v-btn
-                :disabled="
-                  !(select_bible?.verses && select_bible.verses.length > 0)
-                "
-                variant="text"
-                size="small"
-                icon="mdi-eraser"
-                @click="clean()"
-                @shortkey="clean()"
-                v-shortkey="['del']"
-              />
-              <v-divider vertical />
-              <LScreenBtn module="bible" />
-            </v-toolbar>
-          </div>
-          <!-- No mobile não existe segunda tela na maioria dos casos — o
-               preview preto só ocupa espaço sem servir pra nada. -->
-          <Screen v-if="!compact" :height="height / 2 - 88" />
         </div>
+        <div class="bible-history__footer">
+          <v-btn
+            block
+            size="small"
+            variant="tonal"
+            prepend-icon="mdi-delete-outline"
+            :disabled="history_selected === null"
+            @click="removeHistoryEntry()"
+          >
+            {{ t("delete_selected") }}
+          </v-btn>
+        </div>
+      </div>
+    </div>
+
+    <!-- Busca rápida: começar a digitar abre (livro → capítulo → versículo) -->
+    <BibleQuickNav
+      v-model="quickNavOpen"
+      :initial-buffer="quickNavBuffer"
+      :books="books ?? []"
+      :version-id="bible.id_bible_version"
+      @select="goTo"
+    />
+
+    <template v-slot:footer>
+      <div class="bible-footer">
+        <v-btn
+          v-if="!compact"
+          variant="text"
+          size="small"
+          prepend-icon="mdi-keyboard-outline"
+          class="bible-footer__quick"
+          @click="openQuickNav('')"
+        >
+          {{ t("quicknav.button") }}
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          size="small"
+          prepend-icon="mdi-eraser"
+          :disabled="!hasSelection"
+          v-shortkey="['del']"
+          @shortkey="clean()"
+          @click="clean()"
+        >
+          <span v-if="!super_compact">{{ t("clear_text") }}</span>
+        </v-btn>
+        <v-divider vertical class="mx-1" />
+        <v-btn
+          variant="text"
+          size="small"
+          prepend-icon="mdi-chevron-left"
+          :disabled="!hasSelection"
+          v-shortkey="['arrowleft']"
+          @shortkey="prevVerse()"
+          @click="prevVerse()"
+        >
+          {{ t("prev_verse") }}
+        </v-btn>
+        <v-btn
+          variant="text"
+          size="small"
+          append-icon="mdi-chevron-right"
+          :disabled="!hasSelection"
+          v-shortkey="['arrowright']"
+          @shortkey="nextVerse()"
+          @click="nextVerse()"
+        >
+          {{ t("next_verse") }}
+        </v-btn>
       </div>
     </template>
   </l-window>
@@ -312,25 +331,33 @@
 import manifest from "../manifest.json";
 import LWindow from "@/components/Window.vue";
 import Screen from "../components/Screen.vue";
-import LSelect from "@/components/inputs/Select.vue";
 import LScreenBtn from "@/components/buttons/Screen.vue";
 import LCustomizationTools from "@/components/CustomizationTools.vue";
+import BibleQuickNav from "./components/BibleQuickNav.vue";
+import {
+  contrastOn,
+  formatNumbersInterval,
+  normalizeText,
+  parseVerseNumbers,
+  truncate,
+} from "./bibleHelpers";
+
+const HISTORY_MAX = 30;
 
 export default {
-  name: "CollectionsModule",
+  name: "BibleModule",
   components: {
     LWindow,
     Screen,
     LScreenBtn,
-    LSelect,
     LCustomizationTools,
+    BibleQuickNav,
   },
   data: () => ({
     lang: null,
     loading: false,
     loading_book: false,
     loading_verses: false,
-    tab: null,
     width: 0,
     height: 0,
     bible: {
@@ -356,14 +383,11 @@ export default {
     verses: [],
     last_verse: 1,
     last_bible_file: null,
-    secondary: {
-      locale: null,
-      books: [],
-      versions: [],
-      verses: {},
-      id_bible_version: null,
-      last_bible_file: null,
-    },
+    verse_filter: "",
+    filterNavigateOnly: false,
+    history_selected: null,
+    quickNavOpen: false,
+    quickNavBuffer: "",
   }),
   computed: {
     /* COMPUTEDS OBRIGATÓRIAS - INÍCIO */
@@ -393,37 +417,11 @@ export default {
     show() {
       return this.module.show;
     },
-
-    bible_verses: {
-      get() {
-        //return Object.assign([], this.bible.verses);
-        return this.bible.verses;
-      },
-      set(value) {
-        if (value.length == 0) {
-          this.clean();
-          return;
-        }
-        if (value.length == 1) {
-          this.selVerse(null, value[0]);
-        } else {
-          const added = value.filter((v) => !this.bible.verses.includes(v));
-          const removed = this.bible.verses.filter((v) => !value.includes(v));
-
-          const event = { ctrlKey: true };
-          if (added.length > 0) {
-            this.selVerse(event, added[0]);
-          } else if (removed.length > 0) {
-            this.selVerse(event, removed[0]);
-          }
-        }
-      },
+    hasSelection() {
+      return !!this.select_bible?.verses?.length;
     },
-
     book() {
-      return this.books.find(
-        (b) => b.id_bible_book == this.bible.id_bible_book,
-      );
+      return this.books.find((b) => b.id_bible_book == this.bible.id_bible_book);
     },
     version() {
       return this.versions.find(
@@ -439,33 +437,50 @@ export default {
         value: version.id_bible_version,
       }));
     },
-    compact: function () {
+    compact() {
       return this.$vuetify.display.width <= 750;
     },
-    super_compact: function () {
+    super_compact() {
       return this.$vuetify.display.width <= 400;
     },
-    otherLocale() {
-      return this.$i18n.locale == "pt" ? "es" : "pt";
+    versesSummary() {
+      return this.bible.verses.length
+        ? formatNumbersInterval(this.bible.verses)
+        : this.t("verses");
     },
-    secondaryLangOptions() {
-      return [
-        { value: "", title: this.t("bilingual_off") },
-        { value: "translation", title: this.otherLocale == "es" ? "Español" : "Português" },
-        { value: "grc", title: this.t("bilingual_greek") },
-        { value: "hbo", title: this.t("bilingual_hebrew") },
-      ];
-    },
-    secondaryLang: {
+    show_history: {
       get() {
-        return this.$appdata.get(`modules.${this.module_id}.secondary_lang`) || "";
+        return this.$userdata.get(`modules.${this.module_id}.show_history`, true) !== false;
       },
       set(value) {
-        this.$userdata.set(`modules.${this.module_id}.secondary_lang`, value);
-        this.$appdata.set(`modules.${this.module_id}.secondary_lang`, value);
-        this.secondary.last_bible_file = null;
-        this.updateSecondaryText();
+        this.$userdata.set(`modules.${this.module_id}.show_history`, value);
       },
+    },
+    history() {
+      return this.$userdata.get(`modules.${this.module_id}.history`, []) || [];
+    },
+    filteredVerses() {
+      if (!this.verses) return {};
+      const term = (this.verse_filter || "").trim().toLowerCase();
+      if (!term) return this.verses;
+
+      const out = {};
+      const nums = parseVerseNumbers(term);
+      for (const [num, text] of Object.entries(this.verses)) {
+        if (nums) {
+          if (nums.has(parseInt(num, 10))) out[num] = text;
+        } else if (
+          String(text || "").replace(/<[^>]+>/g, "").toLowerCase().includes(term)
+        ) {
+          out[num] = text;
+        }
+      }
+      return out;
+    },
+    filteredVerseNumbers() {
+      return Object.keys(this.filteredVerses)
+        .map(Number)
+        .sort((a, b) => a - b);
     },
   },
   watch: {
@@ -486,10 +501,16 @@ export default {
         await this.loadData();
       }
     },
-    async "bible.id_bible_book"() {
+    async "bible.id_bible_book"(value, old) {
+      // Campo de livro apagado: volta para o livro anterior em vez de quebrar.
+      if (!value) {
+        if (old) this.bible.id_bible_book = old;
+        return;
+      }
       await this.selBook();
     },
     async "bible.chapter"() {
+      this.verse_filter = "";
       await this.selChapter();
     },
     async "bible.id_bible_version"() {
@@ -498,7 +519,6 @@ export default {
     select_bible() {
       this.send("scriptural_reference", this.select_bible.scriptural_reference);
       this.send("text", this.select_bible.text);
-      this.updateSecondaryText();
     },
   },
   methods: {
@@ -508,17 +528,41 @@ export default {
       return this.$t(`modules.${this.module_id}.${text}`);
     },
     /* METHODS OBRIGATÓRIOS - FIM */
+    truncate,
+    // Busca de livro com ou sem acento ("genesis" acha "Gênesis"), também
+    // pela abreviação ("gn") e pelas palavras-chave do livro.
+    bookFilter(value, query, item) {
+      const q = normalizeText(query);
+      if (!q) return true;
+      const book = item?.raw || {};
+      // "I Samuel" também como "1 Samuel" (o usuário costuma digitar o número).
+      const arabic = normalizeText(book.name)
+        .replace(/^iii /, "3 ")
+        .replace(/^ii /, "2 ")
+        .replace(/^i /, "1 ");
+      return [book.name, arabic, book.abbreviation, book.keywords].some((text) => {
+        const t = normalizeText(text);
+        return t.includes(q) || t.replace(/ /g, "").includes(q.replace(/ /g, ""));
+      });
+    },
     send(param, value) {
       this.$appdata.set(`modules.${this.module_id}.data.${param}`, value);
+    },
+    cardColors(color) {
+      return {
+        "--bible-card-color": color || "rgb(var(--v-theme-primary))",
+        "--bible-card-fg": contrastOn(color),
+      };
+    },
+    scrollTo(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     },
     async loadData() {
       this.loading = true;
 
       if (this.books.length <= 0) {
         this.loading_book = true;
-        this.books = await this.$database.get(
-          `${this.$i18n.locale}_bible_book`,
-        );
+        this.books = await this.$database.get(`${this.$i18n.locale}_bible_book`);
         if (!this.bible.id_bible_book) {
           await this.selBook(this.books[0].id_bible_book);
         }
@@ -526,9 +570,7 @@ export default {
       }
 
       if (this.versions.length <= 0) {
-        this.versions = await this.$database.get(
-          `${this.$i18n.locale}_bible_version`,
-        );
+        this.versions = await this.$database.get(`${this.$i18n.locale}_bible_version`);
         if (!this.bible.id_bible_version) {
           await this.selVersion(this.versions[0].id_bible_version);
         }
@@ -572,6 +614,7 @@ export default {
       if (id_bible_book) {
         this.bible.id_bible_book = id_bible_book;
       }
+      if (!this.book) return;
       this.bible.book = this.book.name;
       this.bible.verses = [];
       this.last_verse = 1;
@@ -582,11 +625,7 @@ export default {
       } else {
         await this.loadData();
       }
-
-      const element = document.getElementById(`listBook_${id_bible_book}`);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+      this.scrollTo(`listBook_${id_bible_book}`);
     },
     async selChapter(chapter) {
       if (chapter) {
@@ -595,11 +634,7 @@ export default {
       this.bible.verses = [];
       this.last_verse = 1;
       await this.loadData();
-
-      const element = document.getElementById(`listChapter_${chapter}`);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+      this.scrollTo(`listChapter_${chapter}`);
     },
     async selVerse(event, num) {
       if (event) {
@@ -611,11 +646,11 @@ export default {
       }
 
       num = parseInt(num);
-      if (isNaN(num)) {
+      if (isNaN(num) || !this.verses?.[num]) {
         return;
       }
 
-      if (event?.ctrlKey) {
+      if (event?.ctrlKey || event?.metaKey) {
         const index = this.bible.verses.indexOf(num);
         if (index === -1) {
           this.bible.verses.push(num);
@@ -631,9 +666,8 @@ export default {
           }
         }
       } else {
+        // Clicar de novo no mesmo versículo não faz nada (use "Limpar Texto").
         if (this.bible.verses.length == 1 && this.bible.verses[0] == num) {
-          this.bible.verses.splice(0, 1);
-          this.clean();
           return;
         }
         this.bible.verses = [num];
@@ -641,20 +675,100 @@ export default {
 
       this.last_verse = num;
       this.bible.verses.sort((a, b) => a - b);
-      this.select_bible = Object.assign({}, this.bible);
-      this.select_bible.scriptural_reference = this.scripturalReference(
-        this.select_bible,
-      );
+      this.publishSelection();
+    },
+    publishSelection() {
+      this.select_bible = Object.assign({}, this.bible, {
+        verses: [...this.bible.verses],
+      });
+      this.select_bible.scriptural_reference = this.scripturalReference(this.select_bible);
       this.select_bible.text = this.getSelectedVerses(this.select_bible.verses);
+      this.pushHistory(this.select_bible);
+      this.scrollTo(`listVerse_${this.last_verse}`);
+    },
+    // Mobile: marcar/desmarcar versículo pela lista de checkboxes.
+    toggleVerse(num) {
+      this.selVerse({ ctrlKey: true }, num);
+      if (!this.bible.verses.length) this.clean();
+    },
 
-      const element = document.getElementById(`listVerse_${this.last_verse}`);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "center" });
+    /* ---------- Histórico ---------- */
+    pushHistory(data) {
+      if (!data?.scriptural_reference || !data?.text) return;
+      const entry = {
+        id_bible_version: data.id_bible_version,
+        id_bible_book: data.id_bible_book,
+        version: data.version,
+        book: data.book,
+        chapter: data.chapter,
+        verses: [...(data.verses || [])],
+        scriptural_reference: data.scriptural_reference,
+        text: data.text,
+        opened_at: Date.now(),
+      };
+      const list = this.history.filter(
+        (h) => h.scriptural_reference !== entry.scriptural_reference,
+      );
+      list.unshift(entry);
+      this.$userdata.set(`modules.${this.module_id}.history`, list.slice(0, HISTORY_MAX));
+      this.history_selected = null;
+    },
+    async loadHistoryEntry(entry) {
+      if (!entry) return;
+      if (entry.id_bible_version && entry.id_bible_version != this.bible.id_bible_version) {
+        await this.selVersion(entry.id_bible_version);
       }
+      await this.goTo({
+        book: this.books.find((b) => b.id_bible_book == entry.id_bible_book),
+        chapter: entry.chapter,
+        verses: entry.verses,
+      });
     },
-    lastSelectedVerse(verse) {
-      this.selVerse(null, +verse);
+    removeHistoryEntry() {
+      if (this.history_selected === null) return;
+      const list = [...this.history];
+      list.splice(this.history_selected, 1);
+      this.$userdata.set(`modules.${this.module_id}.history`, list);
+      this.history_selected = null;
     },
+
+    /* ---------- Ir para referência (busca rápida / histórico) ---------- */
+    async goTo({ book, chapter, verse, verses }) {
+      if (!book) return;
+      if (book.id_bible_book != this.bible.id_bible_book) {
+        await this.selBook(book.id_bible_book);
+      }
+      if (chapter != this.bible.chapter) {
+        await this.selChapter(chapter);
+      }
+      const list = (verses || [verse]).filter((n) => this.verses?.[n]);
+      if (!list.length) return;
+      this.bible.verses = [...list].sort((a, b) => a - b);
+      this.last_verse = this.bible.verses[this.bible.verses.length - 1];
+      this.publishSelection();
+    },
+    openQuickNav(initial) {
+      this.quickNavBuffer = initial || "";
+      this.quickNavOpen = true;
+    },
+    // Começar a digitar (letra) com a Bíblia aberta abre a busca rápida.
+    onGlobalKeydown(e) {
+      if (!this.show || this.quickNavOpen || this.compact) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length !== 1 || !/[a-z0-9]/i.test(e.key)) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (
+        target?.closest(
+          'input, textarea, select, [contenteditable="true"], [role="combobox"], [role="listbox"], .v-overlay--active .v-list',
+        )
+      )
+        return;
+      // Música tocando por cima: o teclado é dela.
+      if (this.$appdata.get("modules.media.show")) return;
+      e.preventDefault();
+      this.openQuickNav(e.key.toLowerCase());
+    },
+
     async prevVerse() {
       if (this.select_bible?.id_bible_version) {
         await this.selVersion(this.select_bible.id_bible_version);
@@ -665,29 +779,29 @@ export default {
       if (this.select_bible?.chapter) {
         await this.selChapter(this.select_bible.chapter);
       }
-      if (this.select_bible?.verses && this.select_bible.verses.length > 0) {
-        let verse = Math.min(
-          ...this.select_bible.verses.filter((num) => num > 0),
-        );
-        if (verse > 1) {
-          verse--;
-        } else if (this.select_bible.chapter > 1) {
-          await this.selChapter(this.select_bible.chapter - 1);
-          verse = Math.max(...Object.keys(this.verses).map(Number));
-        } else {
-          let bookIndex = this.books.findIndex(
-            (b) => b.id_bible_book == this.bible.id_bible_book,
-          );
-          const book =
-            bookIndex > 0
-              ? this.books[bookIndex - 1]
-              : this.books[this.books.length - 1];
-          await this.selBook(book.id_bible_book);
-          await this.selChapter(book.chapters);
-          verse = Math.max(...Object.keys(this.verses).map(Number));
-        }
-        this.selVerse(null, verse);
+      if (!this.select_bible?.verses?.length) return;
+
+      const current = Math.min(...this.select_bible.verses.filter((n) => n > 0));
+      if (this.filterNavigateOnly && this.verse_filter?.trim() && this.filteredVerseNumbers.length) {
+        const idx = this.filteredVerseNumbers.indexOf(current);
+        if (idx > 0) this.selVerse(null, this.filteredVerseNumbers[idx - 1]);
+        return;
       }
+
+      let verse = current;
+      if (verse > 1) {
+        verse--;
+      } else if (this.select_bible.chapter > 1) {
+        await this.selChapter(this.select_bible.chapter - 1);
+        verse = Math.max(...Object.keys(this.verses).map(Number));
+      } else {
+        const bookIndex = this.books.findIndex((b) => b.id_bible_book == this.bible.id_bible_book);
+        const book = bookIndex > 0 ? this.books[bookIndex - 1] : this.books[this.books.length - 1];
+        await this.selBook(book.id_bible_book);
+        await this.selChapter(book.chapters);
+        verse = Math.max(...Object.keys(this.verses).map(Number));
+      }
+      this.selVerse(null, verse);
     },
     async nextVerse() {
       if (this.select_bible?.id_bible_version) {
@@ -699,84 +813,51 @@ export default {
       if (this.select_bible?.chapter) {
         await this.selChapter(this.select_bible.chapter);
       }
-      if (this.select_bible?.verses && this.select_bible.verses.length > 0) {
-        let verse = Math.max(...this.select_bible.verses);
-        const max_verse = Math.max(...Object.keys(this.verses).map(Number));
-        const max_chapter = this.book.chapters;
-        if (verse < max_verse) {
-          verse++;
-        } else if (this.select_bible.chapter < max_chapter) {
-          await this.selChapter(this.select_bible.chapter + 1);
-          verse = 1;
-        } else {
-          let bookIndex = this.books.findIndex(
-            (b) => b.id_bible_book == this.bible.id_bible_book,
-          );
-          const book =
-            bookIndex < this.books.length - 1
-              ? this.books[bookIndex + 1]
-              : this.books[0];
-          await this.selBook(book.id_bible_book);
-          await this.selChapter(1);
-          verse = 1;
+      if (!this.select_bible?.verses?.length) return;
+
+      const current = Math.max(...this.select_bible.verses);
+      if (this.filterNavigateOnly && this.verse_filter?.trim() && this.filteredVerseNumbers.length) {
+        const idx = this.filteredVerseNumbers.indexOf(current);
+        if (idx >= 0 && idx < this.filteredVerseNumbers.length - 1) {
+          this.selVerse(null, this.filteredVerseNumbers[idx + 1]);
         }
-        this.selVerse(null, verse);
+        return;
       }
+
+      let verse = current;
+      const max_verse = Math.max(...Object.keys(this.verses).map(Number));
+      const max_chapter = this.book.chapters;
+      if (verse < max_verse) {
+        verse++;
+      } else if (this.select_bible.chapter < max_chapter) {
+        await this.selChapter(this.select_bible.chapter + 1);
+        verse = 1;
+      } else {
+        const bookIndex = this.books.findIndex((b) => b.id_bible_book == this.bible.id_bible_book);
+        const book = bookIndex < this.books.length - 1 ? this.books[bookIndex + 1] : this.books[0];
+        await this.selBook(book.id_bible_book);
+        await this.selChapter(1);
+        verse = 1;
+      }
+      this.selVerse(null, verse);
     },
     chaptersList() {
-      if (!this.chapters) {
-        return [];
-      }
-      return Array.from({ length: this.chapters }, (_, index) => {
-        return {
-          id: index + 1,
-          value: /*this.t("chapter") + " " +*/ index + 1,
-        };
-      });
+      if (!this.chapters) return [];
+      return Array.from({ length: this.chapters }, (_, index) => ({
+        id: index + 1,
+        value: index + 1,
+      }));
     },
     versesList() {
-      if (!this?.verses) {
-        return [];
-      }
-      return Object.keys(this.verses).map((verse) => {
-        return { id: +verse, value: /*this.t("verse") + " "*/ +verse };
-      });
+      if (!this?.verses) return [];
+      return Object.keys(this.verses).map((verse) => ({ id: +verse, value: +verse }));
     },
     numbersInterval(numbers) {
-      if (!numbers || numbers.length === 0) return "";
-
-      numbers.sort((a, b) => a - b);
-
-      let result = [];
-      let start = numbers[0];
-      let end = numbers[0];
-
-      for (let i = 1; i <= numbers.length; i++) {
-        if (numbers[i] === end + 1) {
-          // O número atual é uma continuação da sequência
-          end = numbers[i];
-        } else {
-          // A sequência terminou
-          if (start === end) {
-            result.push(`${start}`);
-          } else {
-            result.push(`${start}-${end}`);
-          }
-          // Reinicia para a próxima sequência
-          start = numbers[i];
-          end = numbers[i];
-        }
-      }
-
-      return result.join(", ");
+      return formatNumbersInterval(numbers);
     },
     scripturalReference(data) {
       const verses_interval = this.numbersInterval(data.verses);
-
-      if (!data.book || !data.version) {
-        return "";
-      }
-
+      if (!data.book || !data.version) return "";
       return (
         data.book +
         " " +
@@ -786,165 +867,22 @@ export default {
       ).trim();
     },
 
-    async loadSecondaryLangData() {
-      if (
-        this.secondary.locale == this.otherLocale &&
-        this.secondary.books.length &&
-        this.secondary.versions.length
-      ) {
-        return;
-      }
-      this.secondary.locale = this.otherLocale;
-      this.secondary.books = await this.$database.get(
-        `${this.otherLocale}_bible_book`,
-      );
-      this.secondary.versions = await this.$database.get(
-        `${this.otherLocale}_bible_version`,
-      );
-      this.secondary.id_bible_version =
-        this.secondary.versions?.[0]?.id_bible_version || null;
-    },
-    clearSecondaryText(reference = null) {
-      this.send("text_secondary", null);
-      this.send("scriptural_reference_secondary", reference);
-      this.send("text_secondary_rtl", false);
-    },
-    async updateSecondaryText() {
-      const lang = this.secondaryLang;
-      if (!lang || !this.select_bible?.verses?.length) {
-        this.clearSecondaryText();
-        return;
-      }
-
-      try {
-        if (lang == "translation") {
-          await this.updateSecondaryTextTranslation();
-        } else {
-          await this.updateSecondaryTextOriginal(lang);
-        }
-      } catch {
-        this.clearSecondaryText();
-      }
-    },
-    async updateSecondaryTextTranslation() {
-      await this.loadSecondaryLangData();
-
-      const primaryBook = this.books.find(
-        (b) => b.id_bible_book == this.select_bible.id_bible_book,
-      );
-      const secondaryBook = this.secondary.books.find(
-        (b) => b.book_number == primaryBook?.book_number,
-      );
-      if (!secondaryBook || !this.secondary.id_bible_version) {
-        this.clearSecondaryText();
-        return;
-      }
-
-      const bible_file = `bible_${this.secondary.id_bible_version}_${secondaryBook.id_bible_book}_${this.select_bible.chapter}`;
-      if (bible_file != this.secondary.last_bible_file) {
-        this.secondary.verses = await this.$database.get(bible_file);
-        this.secondary.last_bible_file = bible_file;
-      }
-
-      const secondaryVersion = this.secondary.versions.find(
-        (v) => v.id_bible_version == this.secondary.id_bible_version,
-      );
-      const text = this.select_bible.verses
-        .map((num) => this.secondary.verses?.[num])
-        .filter((v) => v)
-        .join(" ");
-      const verses_interval = this.numbersInterval(
-        this.select_bible.verses.slice(),
-      );
-
-      this.send("text_secondary", text || null);
-      this.send(
-        "scriptural_reference_secondary",
-        text
-          ? (
-              secondaryBook.name +
-              " " +
-              this.select_bible.chapter +
-              (verses_interval ? `:${verses_interval}` : "") +
-              (secondaryVersion ? ` (${secondaryVersion.abbreviation})` : "")
-            ).trim()
-          : null,
-      );
-      this.send("text_secondary_rtl", false);
-    },
-    async updateSecondaryTextOriginal(lang) {
-      const primaryBook = this.books.find(
-        (b) => b.id_bible_book == this.select_bible.id_bible_book,
-      );
-      if (!primaryBook) {
-        this.clearSecondaryText();
-        return;
-      }
-
-      // Livros 1-39 = Antigo Testamento (Hebraico/Aramaico), 40-66 = Novo Testamento (Grego)
-      const isOldTestament = primaryBook.book_number <= 39;
-      if (
-        (lang == "grc" && isOldTestament) ||
-        (lang == "hbo" && !isOldTestament)
-      ) {
-        this.clearSecondaryText(
-          lang == "grc"
-            ? this.t("bilingual_greek_nt_only")
-            : this.t("bilingual_hebrew_ot_only"),
-        );
-        return;
-      }
-
-      const translation = lang == "grc" ? "TR" : "WLC";
-      const cache_key = `${translation}_${primaryBook.book_number}_${this.select_bible.chapter}`;
-      if (cache_key != this.secondary.last_bible_file) {
-        const response = await fetch(
-          `https://bolls.life/get-chapter/${translation}/${primaryBook.book_number}/${this.select_bible.chapter}/`,
-        );
-        if (!response.ok) throw new Error();
-        const data = await response.json();
-        this.secondary.verses = {};
-        data.forEach((v) => {
-          this.secondary.verses[v.verse] = v.text;
-        });
-        this.secondary.last_bible_file = cache_key;
-      }
-
-      const text = this.select_bible.verses
-        .map((num) => this.secondary.verses?.[num])
-        .filter((v) => v)
-        .join(" ");
-      const verses_interval = this.numbersInterval(
-        this.select_bible.verses.slice(),
-      );
-
-      this.send("text_secondary", text || null);
-      this.send(
-        "scriptural_reference_secondary",
-        text
-          ? `${lang == "grc" ? this.t("bilingual_greek") : this.t("bilingual_hebrew")} — ${primaryBook.name} ${this.select_bible.chapter}${verses_interval ? ":" + verses_interval : ""}`
-          : null,
-      );
-      this.send("text_secondary_rtl", lang == "hbo");
-    },
     getSelectedVerses(keys) {
-      keys.sort((a, b) => a - b); // Ordena os versículos para garantir a sequência correta
+      keys.sort((a, b) => a - b);
       let result = "";
       let previousKey = null;
-
       keys.forEach((key) => {
         if (previousKey !== null && key - previousKey > 1) {
-          result += " [...] "; // Adiciona "..." se os versos não forem sequenciais
+          result += " [...] ";
         } else if (result) {
-          result += " "; // Adiciona um espaço entre versos consecutivos
+          result += " ";
         }
         result += this.verses[key];
         previousKey = key;
       });
-
       return result;
     },
-    clean: function () {
+    clean() {
       this.bible.verses = [];
       this.select_bible = {
         id_bible_version: null,
@@ -957,28 +895,327 @@ export default {
         text: null,
       };
     },
-
     close() {
       this.$popup.exit();
-      this.bible.verses = [];
-      this.select_bible = {
-        id_bible_version: null,
-        id_bible_book: null,
-        version: null,
-        book: null,
-        chapter: null,
-        verses: [],
-        scriptural_reference: null,
-        text: null,
-      };
+      this.clean();
     },
   },
   async mounted() {
-    this.$appdata.set(
-      `modules.${this.module_id}.secondary_lang`,
-      this.$userdata.get(`modules.${this.module_id}.secondary_lang`) || "",
-    );
+    window.addEventListener("keydown", this.onGlobalKeydown);
     await this.loadData();
+  },
+  unmounted() {
+    window.removeEventListener("keydown", this.onGlobalKeydown);
   },
 };
 </script>
+
+<style scoped>
+/* ---------- Cabeçalho ---------- */
+.bible-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  white-space: normal;
+}
+.bible-header__version {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.bible-header__history {
+  flex: 0 0 auto;
+}
+.bible-compact-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  white-space: normal;
+}
+.bible-compact-fields__row {
+  display: flex;
+  gap: 8px;
+}
+.bible-compact-fields__row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.bible-verses-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.38);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bible-verses-trigger:hover {
+  border-color: rgb(var(--v-theme-primary));
+}
+.bible-verses-trigger__text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bible-verses-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* ---------- Layout em colunas ---------- */
+.bible-layout {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  gap: 1px;
+  background: rgba(var(--v-theme-on-surface), 0.12);
+}
+.bible-layout--compact {
+  flex-direction: column;
+}
+.bible-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: rgb(var(--v-theme-surface));
+  overflow: hidden;
+}
+.bible-col--books {
+  flex: 1.4 1 0;
+}
+.bible-col--chapters {
+  flex: 0.6 1 0;
+}
+.bible-col--verses {
+  flex: 1.5 1 0;
+}
+.bible-layout--compact .bible-col--verses {
+  flex: 1 1 auto;
+}
+.bible-col--history {
+  flex: 0 0 260px;
+}
+.bible-col__search {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 6px;
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+}
+.bible-col__grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  padding: 4px;
+}
+
+/* ---------- Cartões de livro e capítulo (cor vem do banco) ---------- */
+.bible-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 4px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.bible-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.bible-card:focus-visible {
+  outline: 2px solid var(--bible-card-color);
+  outline-offset: 2px;
+}
+.bible-card.is-tonal {
+  background: color-mix(in srgb, var(--bible-card-color) 14%, transparent);
+  color: var(--bible-card-color);
+}
+.bible-card.is-filled {
+  background: var(--bible-card-color);
+  color: var(--bible-card-fg);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--bible-card-color) 45%, transparent);
+}
+.bible-card--book {
+  width: 100px;
+  height: 80px;
+}
+.bible-card__abbr {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 2.125rem;
+  line-height: 2.5rem;
+}
+.bible-card__name {
+  width: 100%;
+  padding: 0 4px 4px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bible-card--chapter {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+/* ---------- Versículos ---------- */
+.bible-col__verses-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 8px;
+}
+.bible-verses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 2px 12px;
+}
+.bible-verse {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: rgba(0, 0, 0, 0.78);
+  color: #f1f1f1;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.bible-verse:hover {
+  background: rgba(0, 0, 0, 0.92);
+}
+.bible-verse:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+.bible-verse--active {
+  background: rgb(var(--v-theme-primary)) !important;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+.bible-verse__num {
+  min-width: 28px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+}
+.bible-verse__text {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.bible-layout--compact .bible-verse__text {
+  font-size: 15px;
+}
+.bible-col__preview {
+  flex-shrink: 0;
+  padding: 4px;
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Histórico ---------- */
+.bible-history__title {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+}
+.bible-history__list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.85);
+}
+.bible-history__empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.bible-history-item {
+  margin: 2px 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+.bible-history-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.bible-history-item--selected {
+  background: rgba(var(--v-theme-primary), 0.6) !important;
+  color: #fff;
+}
+.bible-history-item__ref {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bible-history-item__text {
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: 0.78;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bible-history__footer {
+  flex-shrink: 0;
+  padding: 8px;
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+}
+
+/* ---------- Rodapé ---------- */
+.bible-footer {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 2px;
+}
+.bible-footer__quick {
+  opacity: 0.75;
+}
+</style>

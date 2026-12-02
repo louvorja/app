@@ -529,19 +529,30 @@ export default {
       const weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
       const today = weekdays[new Date().getDay()];
       const dayLabel = this.$t(`modules.liturgy.weekdays.${today}`);
-      const board = this.$liturgy.load()[today];
-      const columnsWithCards = (board?.columns || []).filter((c) => c.cards.length);
+      const items = this.$liturgy.load().days?.[today]?.items || [];
 
-      if (!columnsWithCards.length) {
+      if (!items.some((i) => i.kind != "block")) {
         return {
           text: `Ainda não há nada planejado na <strong>Liturgia</strong> para hoje (${this.escapeHtml(dayLabel)}). Quer que eu abra o módulo pra você preparar?`,
         };
       }
 
-      const html = columnsWithCards
-        .map((c) => {
-          const items = c.cards.map((card) => this.escapeHtml(card.title)).join(", ");
-          return `<div class="lj-search-item"><div class="lj-search-item__name">${this.escapeHtml(c.name)}</div><div class="lj-search-item__info">${items}</div></div>`;
+      // Agrupa os itens pelos blocos (o que vem antes do 1º bloco fica sem título).
+      const groups = [];
+      items.forEach((item) => {
+        if (item.kind == "block") groups.push({ name: item.title, items: [] });
+        else {
+          if (!groups.length) groups.push({ name: "", items: [] });
+          groups[groups.length - 1].items.push(item);
+        }
+      });
+
+      const html = groups
+        .filter((g) => g.items.length)
+        .map((g) => {
+          const list = g.items.map((i) => this.escapeHtml(i.title)).join(", ");
+          const name = g.name ? `<div class="lj-search-item__name">${this.escapeHtml(g.name)}</div>` : "";
+          return `<div class="lj-search-item">${name}<div class="lj-search-item__info">${list}</div></div>`;
         })
         .join("");
       return { text: `Liturgia de hoje (<strong>${this.escapeHtml(dayLabel)}</strong>):<div class="lj-search-results">${html}</div>` };

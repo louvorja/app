@@ -10,7 +10,30 @@
         "instrumental": "Pista",
         "no_audio": "Sin Audio",
         "lyric": "Letra de la Canción",
-        "track": "Pista"
+        "track": "Pista",
+        "slides": "Diapositivas",
+        "open": "Abrir pantalla de reproducción"
+    },
+    "menu": {
+        "file_sung": "Archivo Cantado",
+        "file_instrumental": "Archivo de Pista"
+    },
+    "fullscreen": {
+        "close": "Salir de pantalla completa",
+        "slides": "Diapositivas",
+        "prev": "Diapositiva anterior",
+        "next": "Siguiente diapositiva",
+        "play": "Reproducir",
+        "pause": "Pausar",
+        "seek": "Posición de la música",
+        "rewind": "Retroceder 10 segundos",
+        "forward": "Avanzar 10 segundos",
+        "mute": "Activar/desactivar sonido",
+        "volume": "Volumen",
+        "queue": "Canción del álbum",
+        "prev_track": "Canción anterior",
+        "next_track": "Siguiente canción",
+        "hint": "Desliza para cambiar la diapositiva · toca para ver los controles"
     },
     "inputs": {
         "lazy_load": "Carga Dinámica",

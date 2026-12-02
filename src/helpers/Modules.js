@@ -119,6 +119,9 @@ export default {
   sort(modules, $t) {
     return Object.entries(modules)
       .sort(([, v1], [, v2]) => {
+        const o1 = v1?.menuOrder ?? 50;
+        const o2 = v2?.menuOrder ?? 50;
+        if (o1 != o2) return o1 - o2;
         const t1 = v1?.title ? $t(v1.title).toLowerCase() : "";
         const t2 = v2?.title ? $t(v2.title).toLowerCase() : "";
         return t1.localeCompare(t2);

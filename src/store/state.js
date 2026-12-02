@@ -64,7 +64,7 @@ export default {
           name: true,
           lyric: false,
           album: false,
-          track: false,
+          track: true,
         },
         filter: {
           instrumental_music: false,

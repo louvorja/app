@@ -10,6 +10,7 @@ export default class BaseModule {
       category: manifest.category,
       icon: manifest.icon,
       showInMainMenu: manifest.showInMainMenu || false,
+      menuOrder: manifest.menuOrder,
       development: manifest.development || false,
       language: manifest.language || null,
       dependencies: manifest.dependencies || [],

@@ -1,0 +1,242 @@
+/* Visual compartilhado das listas de músicas (Músicas, Hinários). */
+/* ---------- Cabeçalho ---------- */
+.lj-musics__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 4px 2px;
+}
+.lj-musics__search {
+  flex: 1 1 380px;
+  min-width: 220px;
+}
+.lj-musics__filters {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lj-musics__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-right: 2px;
+}
+.lj-musics__chip {
+  font-weight: 600;
+}
+.lj-musics__sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: rgba(var(--v-theme-on-surface), 0.15);
+}
+
+/* ---------- Tabela ---------- */
+.lj-musics__table thead th {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(var(--v-theme-on-surface), 0.55) !important;
+  height: 40px !important;
+}
+.lj-musics__table tbody td {
+  height: 54px !important;
+  border-bottom-color: rgba(var(--v-theme-on-surface), 0.06) !important;
+}
+.lj-musics__table tbody tr:hover > td {
+  background-color: rgba(var(--v-theme-primary), 0.06) !important;
+}
+.lj-musics__th-icon,
+.lj-musics__icon-cell {
+  width: 56px;
+  padding-right: 0 !important;
+}
+.lj-musics__avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.1);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.lj-musics__avatar .v-icon {
+  font-size: 20px;
+  transition: opacity 0.15s ease;
+}
+.lj-musics__play {
+  position: absolute;
+  opacity: 0;
+}
+.lj-musics__table tbody tr:hover .lj-musics__avatar {
+  color: #fff;
+  background: rgb(var(--v-theme-primary));
+}
+.lj-musics__table tbody tr:hover .lj-musics__note {
+  opacity: 0;
+}
+.lj-musics__table tbody tr:hover .lj-musics__play {
+  opacity: 1;
+}
+.lj-musics__name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.lj-musics__albums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px 0;
+}
+.lj-musics__track {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 18px;
+  padding: 0 6px;
+  margin: 0 6px 0 -6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: rgb(var(--v-theme-primary));
+}
+.v-chip--size-x-small .lj-musics__track {
+  height: 14px;
+  min-width: 20px;
+  font-size: 0.62rem;
+  margin-left: -4px;
+}
+.lj-musics__table--compact .lj-musics__albums {
+  padding-top: 4px;
+}
+.lj-musics__duration {
+  font-variant-numeric: tabular-nums;
+  color: rgba(var(--v-theme-on-surface), 0.6);
+  white-space: nowrap;
+}
+/* Atalhos discretos; aparecem por completo ao passar na linha */
+.lj-musics__actions {
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+.lj-musics__table tbody tr:hover .lj-musics__actions,
+.lj-musics__actions:focus-within {
+  opacity: 1;
+}
+
+/* ---------- Vazio ---------- */
+.lj-musics__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  text-align: center;
+  color: rgba(var(--v-theme-on-surface), 0.55);
+}
+.lj-musics__empty p {
+  max-width: 420px;
+  margin: 0;
+}
+
+/* ---------- Rodapé ---------- */
+.lj-musics__foot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lj-musics__letters {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lj-musics__letters .v-btn {
+  font-weight: 600;
+  border-radius: 8px !important;
+}
+.lj-musics__letters .v-btn--icon {
+  width: 30px;
+  height: 30px;
+  font-size: 0.8rem;
+}
+.lj-musics__count {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: rgba(var(--v-theme-primary), 0.1);
+  color: rgb(var(--v-theme-primary));
+}
+.lj-musics__count b {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .lj-musics__count {
+    display: none;
+  }
+  .lj-musics__th-icon,
+  .lj-musics__icon-cell {
+    width: 44px;
+  }
+  .lj-musics__avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+}
+
+/* ---------- Hinários: número do hino no lugar da nota ---------- */
+.lj-musics__avatar--num {
+  width: 44px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.lj-musics__avatar--num .lj-musics__num {
+  transition: opacity 0.15s ease;
+}
+.lj-musics__table tbody tr:hover .lj-musics__avatar--num .lj-musics__num {
+  opacity: 0;
+}
+.lj-musics__table--hymnal .lj-musics__th-icon,
+.lj-musics__table--hymnal .lj-musics__icon-cell {
+  width: 64px;
+}
+@media (max-width: 600px) {
+  .lj-musics__avatar--num {
+    width: 38px;
+    font-size: 0.8rem;
+  }
+  .lj-musics__table--hymnal .lj-musics__th-icon,
+  .lj-musics__table--hymnal .lj-musics__icon-cell {
+    width: 54px;
+  }
+}
+@media (max-width: 600px) {
+  .lj-musics__count.lj-musics__count--always {
+    display: inline-block;
+  }
+}
+
+/* Etiquetas de álbum são só informativas: o clique passa para a linha
+   (abre a música, não o álbum). */
+.lj-musics__album {
+  pointer-events: none;
+}

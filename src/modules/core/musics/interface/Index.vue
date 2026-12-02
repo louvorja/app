@@ -9,49 +9,68 @@
     :index="data.count"
   >
     <template v-slot:header>
-      <div :class="classform.group">
-        <div :class="classform.group_item" style="flex-basis: 600px">
-          <Search
-            v-model="search"
-            :label="t('inputs.search')"
-            :error="data.filter_count <= 0"
-            :disabled="disabled"
-            :disabled-hint="t('inputs.search_disabled')"
-          />
-        </div>
-        <div :class="classform.group_item" style="flex-basis: 350px">
-          <Checkbox
-            v-model="userdata.search.name"
-            :label="t('inputs.filter_name')"
-          />
-          <Checkbox
-            v-model="userdata.search.lyric"
-            :label="t('inputs.filter_lyric')"
-          />
-          <Checkbox
-            v-model="userdata.search.album"
-            :label="t('inputs.filter_album')"
-          />
-          <Checkbox
-            v-model="userdata.search.track"
-            :label="t('inputs.filter_track')"
-          />
-        </div>
-        <v-divider vertical />
-        <div :class="classform.group_item" style="flex-basis: 200px">
-          <div>
-            <Checkbox
-              switch
-              v-model="userdata.filter.instrumental_music"
-              :label="t('inputs.filter_instrumental')"
-            />
-          </div>
+      <div class="lj-musics__head">
+        <v-text-field
+          v-model="search"
+          :placeholder="t('inputs.search')"
+          :disabled="disabled"
+          :hint="disabled ? t('inputs.search_disabled') : ''"
+          :persistent-hint="disabled"
+          :hide-details="!disabled"
+          :error="!!search && data.filter_count <= 0"
+          :color="$theme.primary()"
+          prepend-inner-icon="mdi-magnify"
+          :append-inner-icon="search ? 'mdi-close-circle' : ''"
+          variant="solo-filled"
+          flat
+          rounded="lg"
+          density="comfortable"
+          class="lj-musics__search"
+          @click:append-inner="search = ''"
+        />
+
+        <div class="lj-musics__filters">
+          <span class="lj-musics__label">{{ t("inputs.search_in") }}</span>
+          <v-chip
+            v-for="f in search_fields"
+            :key="f.key"
+            :color="userdata.search[f.key] ? $theme.primary() : undefined"
+            :variant="userdata.search[f.key] ? 'flat' : 'tonal'"
+            :prepend-icon="userdata.search[f.key] ? 'mdi-check' : f.icon"
+            size="small"
+            class="lj-musics__chip"
+            @click="userdata.search[f.key] = !userdata.search[f.key]"
+          >
+            {{ t(f.label) }}
+          </v-chip>
+
+          <span class="lj-musics__sep" />
+
+          <v-chip
+            :color="userdata.filter.instrumental_music ? $theme.primary() : undefined"
+            :variant="userdata.filter.instrumental_music ? 'flat' : 'tonal'"
+            :prepend-icon="
+              userdata.filter.instrumental_music
+                ? 'mdi-check'
+                : 'mdi-microphone-off'
+            "
+            size="small"
+            class="lj-musics__chip"
+            @click="
+              userdata.filter.instrumental_music =
+                !userdata.filter.instrumental_music
+            "
+          >
+            {{ t("inputs.filter_instrumental") }}
+          </v-chip>
         </div>
       </div>
     </template>
 
     <Table
       v-model="data"
+      class="lj-musics__table"
+      :class="{ 'lj-musics__table--compact': compact }"
       :search="search"
       :letter="letter"
       :searchable_fields="{
@@ -68,6 +87,7 @@
     >
       <thead>
         <tr>
+          <th class="lj-musics__th-icon" />
           <th class="text-left">{{ t("table.music_name") }}</th>
           <th v-if="!compact" class="text-left">
             {{ t("table.album_name") }}
@@ -78,35 +98,55 @@
       </thead>
       <tbody>
         <tr v-for="item in data.data" :key="item.id_music">
+          <td class="lj-musics__icon-cell">
+            <span class="lj-musics__avatar">
+              <v-icon icon="mdi-music-note" class="lj-musics__note" />
+              <v-icon icon="mdi-play" class="lj-musics__play" />
+            </span>
+          </td>
           <td>
-            {{ item.name }}
-            <div v-if="compact" class="pb-1">
+            <div class="lj-musics__name">{{ item.name }}</div>
+            <div v-if="compact" class="lj-musics__albums">
               <v-chip
                 v-for="album in item.albums"
                 :key="album.id_album"
                 :color="$theme.primary()"
+                variant="tonal"
                 size="x-small"
-                @click="openAlbum(album.id_album)"
+                class="lj-musics__album"
               >
+                <span v-if="hymnTrack(album)" class="lj-musics__track">
+                  {{ hymnTrack(album) }}
+                </span>
                 {{ album.name }}
               </v-chip>
             </div>
           </td>
           <td v-if="!compact">
-            <v-chip
-              v-for="album in item.albums"
-              :key="album.id_album"
-              :color="$theme.primary()"
-              density="compact"
-              @click="openAlbum(album.id_album)"
-            >
-              {{ album.name }}
-            </v-chip>
+            <div class="lj-musics__albums">
+              <v-chip
+                v-for="album in item.albums"
+                :key="album.id_album"
+                :color="$theme.primary()"
+                variant="tonal"
+                size="small"
+                :prepend-icon="hymnTrack(album) ? undefined : 'mdi-album'"
+                class="lj-musics__album"
+              >
+                <span v-if="hymnTrack(album)" class="lj-musics__track">
+                  {{ hymnTrack(album) }}
+                </span>
+                {{ album.name }}
+              </v-chip>
+            </div>
           </td>
-          <td class="text-right">{{ $datetime.shortTime(item.duration) }}</td>
+          <td class="text-right lj-musics__duration">
+            {{ $datetime.shortTime(item.duration) }}
+          </td>
           <td>
-            <div class="d-flex justify-end">
+            <div class="d-flex justify-end lj-musics__actions">
               <MusicMenuTable
+                :name="item.name"
                 :id_music="item.id_music"
                 :has_instrumental_music="item.has_instrumental_music"
               />
@@ -116,24 +156,18 @@
       </tbody>
     </Table>
 
-    <v-alert
-      v-if="search && data.filter_count <= 0"
-      type="error"
-      :text="t('data.not_found')"
-      variant="tonal"
-      border="start"
-      class="ma-2"
-    />
+    <div v-if="search && data.filter_count <= 0" class="lj-musics__empty">
+      <v-icon icon="mdi-music-off" size="40" />
+      <p>{{ t("data.not_found") }}</p>
+    </div>
 
     <template v-slot:footer>
-      <div class="w-100">
-        <LetterPaginate v-model="letter" />
-        <div class="text-right">
-          <small>
-            {{ t("data.records") }}:
-            {{ data.filter_count }}
-          </small>
-        </div>
+      <div class="lj-musics__foot">
+        <LetterPaginate v-model="letter" class="lj-musics__letters" />
+        <span class="lj-musics__count">
+          <b>{{ data.filter_count ?? 0 }}</b>
+          {{ t("data.musics") }}
+        </span>
       </div>
     </template>
   </ModuleContainer>
@@ -144,7 +178,7 @@
 /* ####### INSTALAÇÃO DO MODULO ############################## */
 /* ########################################################### */
 defineOptions({ name: "MusicsIndex" });
-import { ref, computed, getCurrentInstance } from "vue";
+import { ref, computed, watch, nextTick, getCurrentInstance } from "vue";
 import manifest from "../manifest.json";
 import ModuleContainer from "@/components/ModuleContainer.vue";
 const moduleContainer = ref(null);
@@ -159,8 +193,6 @@ const userdata = computed(() => {
 /* ########################################################### */
 
 import Table from "@/components/DataTable.vue";
-import Search from "@/components/inputs/Search.vue";
-import Checkbox from "@/components/inputs/CheckBox.vue";
 import MusicMenuTable from "@/components/MusicMenuTable.vue";
 import LetterPaginate from "@/components/LetterPagination.vue";
 
@@ -174,6 +206,13 @@ const data = ref([]);
 const scroll = ref({});
 const has_scroll = ref(false);
 const letter = ref("");
+
+const search_fields = [
+  { key: "name", label: "inputs.filter_name", icon: "mdi-format-title" },
+  { key: "lyric", label: "inputs.filter_lyric", icon: "mdi-text" },
+  { key: "album", label: "inputs.filter_album", icon: "mdi-album" },
+  { key: "track", label: "inputs.filter_track", icon: "mdi-pound" },
+];
 
 /* -------------------------------------------------- */
 /* COMPUTEDS                                          */
@@ -207,11 +246,6 @@ const disabled = computed(() => {
   );
 });
 
-const classform = computed(() => ({
-  group: "d-flex flex-wrap",
-  group_item: "flex-shrink-1 flex-grow-1 d-flex flex-wrap justify-space-around",
-}));
-
 const compact = computed(() => {
   return proxy.$vuetify.display.width <= 800;
 });
@@ -227,11 +261,37 @@ function hasScroll(value) {
   has_scroll.value = value;
 }
 
-function openAlbum(id_album) {
-  proxy.$media.openAlbum(id_album);
+// Número do hino (só para hinários).
+function hymnTrack(album) {
+  return album?.type == "hymnal" && album.pivot?.track
+    ? Number(album.pivot.track)
+    : null;
 }
+
+
+// Toda vez que a tela abre: busca por Nome e Número marcados.
+function resetSearchFields() {
+  const s = userdata.value?.search;
+  if (!s) return;
+  s.name = true;
+  s.lyric = false;
+  s.album = false;
+  s.track = true;
+}
+
+const stopInitialReset = watch(
+  () => !!userdata.value?.search,
+  (ready) => {
+    if (!ready) return;
+    resetSearchFields();
+    nextTick(() => stopInitialReset());
+  },
+  { immediate: true },
+);
 
 function close() {
   search.value = "";
+  resetSearchFields();
 }
 </script>
+

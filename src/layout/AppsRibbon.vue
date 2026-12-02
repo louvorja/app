@@ -1,14 +1,23 @@
 <template>
   <v-card flat :rounded="0">
     <v-sheet color="red">
-      <v-tabs v-model="tab" :bg-color="$theme.primary()" :border="0">
+      <v-tabs
+        v-model="tab"
+        :bg-color="$theme.primary()"
+        :border="0"
+        hide-slider
+        height="38"
+        density="compact"
+        class="lj-ribbon-tabs"
+      >
         <v-tab
           v-for="(group, group_key) in module_group"
           :key="group_key"
           :value="group_key"
           v-show="countModules(group.modules) != 0"
           show-arrows
-          class="px-8"
+          class="px-5 lj-ribbon-tab"
+          selected-class="lj-ribbon-tab--active"
         >
           {{ $t(group.title) }}
         </v-tab>
@@ -29,6 +38,7 @@
             <v-card
               flat
               :rounded="0"
+              class="lj-ribbon-app"
               v-if="
                 module.language
                   ? module.language == language
@@ -110,3 +120,39 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* Aba selecionada: "pasta" branca emendada na área dos ícones. */
+.lj-ribbon-tabs :deep(.lj-ribbon-tab) {
+  border-radius: 10px 10px 0 0;
+  margin-top: 4px;
+  height: calc(100% - 4px) !important;
+  min-width: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lj-ribbon-tabs :deep(.lj-ribbon-tab--active) {
+  background-color: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-primary)) !important;
+  font-weight: 600;
+}
+/* Hover dos módulos: tom suave da cor do tema (acompanha a troca de tema,
+   pois usa a variável do Vuetify) em vez do cinza padrão. */
+.lj-ribbon-app {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lj-ribbon-app:not(.bg-warning):not(.bg-error):hover,
+.lj-ribbon-app:not(.bg-warning):not(.bg-error):focus-visible {
+  background-color: rgba(var(--v-theme-primary), 0.1) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+}
+.lj-ribbon-app:not(.bg-warning):not(.bg-error) :deep(.v-card__overlay) {
+  display: none;
+}
+
+/* Remove o realce cinza padrão do Vuetify sobre a aba ativa. */
+.lj-ribbon-tabs :deep(.lj-ribbon-tab--active .v-btn__overlay) {
+  opacity: 0 !important;
+}
+</style>

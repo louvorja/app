@@ -1,33 +1,31 @@
 <template>
-  <v-card theme="dark" class="w-100 pa-0 ma-0 d-flex align-center" :rounded="0">
+  <v-card
+    theme="dark"
+    class="w-100 pa-0 ma-0 d-flex align-center lj-player"
+    :class="`lj-player--${location}`"
+    :rounded="0"
+  >
     <div
       v-if="location == 'footer' && $vuetify.display.width > 800"
-      class="d-flex align-center"
-      :style="
-        media.config.image && $vuetify.display.width > 900
-          ? 'max-width: 350px;padding-right:50px;'
-          : 'max-width: 300px'
-      "
+      class="lj-player__now"
+      :title="$t('modules.media.general.open')"
+      @click="maximize()"
     >
-      <v-avatar
+      <span
         v-if="media.config.image && $vuetify.display.width > 900"
-        class="ma-1"
-        size="65"
-        rounded="0"
+        class="lj-player__cover"
       >
-        <v-img :src="$path.file(media.config.image)" />
-      </v-avatar>
-      <div class="d-flex flex-column flex-grow-1 w-100">
-        <v-card-title class="py-0">
-          {{ media.config.title }}
-        </v-card-title>
-        <v-card-subtitle v-if="media.config.subtitle" class="py-0">
+        <img :src="$path.file(media.config.image)" alt="" />
+      </span>
+      <div class="lj-player__meta">
+        <span class="lj-player__title">{{ media.config.title }}</span>
+        <span v-if="media.config.subtitle" class="lj-player__sub">
           {{ media.config.subtitle }}
-          <span v-if="media.config.track > 0">
-            | {{ $t("modules.media.general.track") }}
-            {{ media.config.track }}</span
-          >
-        </v-card-subtitle>
+          <template v-if="media.config.track > 0">
+            · {{ $t("modules.media.general.track") }}
+            {{ media.config.track }}
+          </template>
+        </span>
       </div>
     </div>
 
@@ -47,15 +45,16 @@
           @shortkey="button.click"
           v-shortkey="button.shortkey"
           :variant="button.highlight ? 'flat' : 'text'"
-          class="ma-1"
-          size="small"
+          class="ma-1 lj-player__btn"
+          :class="{ 'lj-player__main': button.highlight }"
+          :size="button.highlight ? 'default' : 'small'"
         />
       </div>
       <div
         v-if="media.config.audio"
         class="d-flex align-center justify-center py-1 px-3"
       >
-        <div class="text-right text-caption">
+        <div class="text-right lj-player__time">
           {{ $datetime.shortTime(media.config.current_time) }}
         </div>
         <div class="flex-grow-1 px-2">
@@ -64,7 +63,8 @@
             rounded
             clickable
             :indeterminate="media.loading"
-            :height="10"
+            :height="6"
+            class="lj-player__bar"
             :stream="!media.loading"
             :buffer-value="media.config.buffered"
             :color="
@@ -77,7 +77,7 @@
             @click="changeProgress"
           />
         </div>
-        <div class="text-left text-caption">
+        <div class="text-left lj-player__time">
           {{ $datetime.shortTime(media.config.duration) }}
         </div>
       </div>
@@ -97,6 +97,19 @@
         >
           <template v-slot:activator="{ props }">
             <v-btn
+              v-if="wide"
+              variant="tonal"
+              size="small"
+              rounded="pill"
+              :color="mode.color"
+              v-bind="props"
+              :prepend-icon="mode.tray_icon"
+              append-icon="mdi-chevron-down"
+              class="lj-player__mode"
+              :text="mode.title"
+            />
+            <v-btn
+              v-else
               variant="text"
               size="small"
               :color="mode.color"
@@ -123,10 +136,38 @@
           </v-list>
         </v-menu>
 
+        <!-- Coletânea tocando em sequência: troca de música -->
+        <template v-if="queue && location !== 'fullscreen'">
+          <v-btn
+            v-if="!compact"
+            variant="text"
+            size="small"
+            icon="mdi-skip-backward"
+            :disabled="!$media.hasPrevTrack()"
+            :title="$t('modules.media.fullscreen.prev_track')"
+            @click="$media.prevTrack()"
+          />
+          <v-btn
+            variant="text"
+            size="small"
+            icon="mdi-skip-forward"
+            :disabled="!$media.hasNextTrack()"
+            :title="`${$t('modules.media.fullscreen.next_track')} (${queue.index + 1}/${queue.ids.length})`"
+            @click="$media.nextTrack()"
+          />
+        </template>
+
         <v-menu v-if="this.media.minimized && !compact">
           <template v-slot:activator="{ props }">
-            <v-btn variant="flat" size="x-small" color="white" v-bind="props">
-              {{ this.media.config.slide_index + 1 }}
+            <v-btn
+              variant="tonal"
+              size="small"
+              rounded="pill"
+              prepend-icon="mdi-format-list-numbered"
+              class="lj-player__slide-btn"
+              v-bind="props"
+            >
+              {{ media.config.slide_index + 1 }}/{{ slides.length }}
             </v-btn>
           </template>
 
@@ -226,7 +267,7 @@
         />
       </div>
       <div
-        v-if="media.config.audio"
+        v-if="media.config.audio && !compact"
         class="d-flex align-center justify-center pa-1"
       >
         <div>
@@ -243,7 +284,8 @@
             v-model="media.config.volume"
             rounded
             clickable
-            :height="10"
+            :height="6"
+            class="lj-player__bar"
             color="white"
             @click="changeVolume"
           />
@@ -270,6 +312,9 @@ export default {
     },
     slides() {
       return this.$media.slides();
+    },
+    queue() {
+      return this.$media.queue();
     },
     has_instrumental_music() {
       return this.media.data.url_instrumental_music ? true : false;
@@ -443,6 +488,13 @@ export default {
     compact: function () {
       return this.$vuetify.display.width <= 500;
     },
+    // Botão de modo com o nome (Cantado/Playback/Sem áudio) em telas largas.
+    wide: function () {
+      return (
+        (this.location == "window" && this.$vuetify.display.width > 900) ||
+        (this.location == "footer" && this.$vuetify.display.width > 1200)
+      );
+    },
   },
   methods: {
     play() {
@@ -499,3 +551,117 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.lj-player {
+  background: linear-gradient(180deg, #18181b 0%, #0c0c0e 100%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.lj-player__btn {
+  color: rgba(255, 255, 255, 0.82);
+  transition:
+    transform 0.12s ease,
+    color 0.12s ease;
+}
+.lj-player__btn:hover:not(:disabled) {
+  color: #fff;
+}
+.lj-player__main {
+  color: #111 !important;
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.18);
+}
+.lj-player__main:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+.lj-player__time {
+  min-width: 38px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.7);
+}
+.lj-player__bar {
+  cursor: pointer;
+  transition: height 0.12s ease;
+}
+.lj-player__bar:hover {
+  height: 9px !important;
+}
+/* ---------- Rodapé (player minimizado) ---------- */
+.lj-player--footer {
+  padding: 6px 8px !important;
+}
+.lj-player__now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
+  min-width: 0;
+  margin-right: 24px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.lj-player__now:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.lj-player__cover {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.lj-player__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lj-player__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.lj-player__title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lj-player__sub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lj-player__slide-btn {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  margin: 0 4px;
+}
+
+/* Celular: tudo numa linha só, sem estourar a largura. */
+@media (max-width: 500px) {
+  .lj-player__btn {
+    margin: 2px !important;
+  }
+  .lj-player :deep(.v-btn--icon.v-btn--size-small) {
+    width: 36px;
+    height: 36px;
+  }
+}
+.lj-player__mode {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+</style>

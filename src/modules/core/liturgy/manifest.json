@@ -1,9 +1,9 @@
 {
   "id": "liturgy",
   "name": "Liturgia",
-  "description": "Organize o conteúdo do culto (músicas, versículos, links e mídias) em um quadro kanban, por dia da semana",
+  "description": "Planeje o culto de cada dia em uma linha do tempo com blocos, horários, duração e anotações",
   "category": "planning",
-  "icon": "mdi-view-column-outline",
+  "icon": "mdi-timeline-clock-outline",
   "dependencies": ["musics", "bible", "media", "link", "sermon"],
   "moduleOptions": {
     "size": "large"

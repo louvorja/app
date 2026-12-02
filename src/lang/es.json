@@ -65,6 +65,18 @@
         "fill": "Expandir",
         "contain": "Ajustar",
         "cover": "Rellenar"
+      },
+      "title": "Personalizar proyección",
+      "subtitle": "Los cambios aparecen al instante en la pantalla de proyección",
+      "close": "Cerrar",
+      "image_placeholder": "Enlace de la imagen de fondo",
+      "align": {
+        "left": "Izquierda",
+        "center": "Centro",
+        "right": "Derecha",
+        "top": "Arriba",
+        "middle": "Medio",
+        "bottom": "Abajo"
       }
     }
   },
@@ -75,7 +87,8 @@
     "wait": "Aguardar..."
   },
   "popup": {
-    "close": "Cerrar Ventana"
+    "close": "Cerrar Ventana",
+    "click_fullscreen": "Haga clic para pantalla completa · doble clic o Esc para salir"
   },
   "messages": {
     "file_database_not_found": "Archivo de datos no encontrado!",

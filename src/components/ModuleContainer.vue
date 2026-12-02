@@ -14,16 +14,18 @@
     @scroll="scroll()"
     @hasScroll="hasScroll()"
   >
-    <template v-slot:header>
+    <!-- Só repassa as áreas usadas: áreas vazias deixavam um espaço em
+         branco no topo/rodapé da janela (principalmente no celular). -->
+    <template v-if="$slots.header" v-slot:header>
       <slot name="header" />
     </template>
-    <template v-slot:left>
+    <template v-if="$slots.left" v-slot:left>
       <slot name="left" />
     </template>
-    <template v-slot:right>
+    <template v-if="$slots.right" v-slot:right>
       <slot name="right" />
     </template>
-    <template v-slot:footer>
+    <template v-if="$slots.footer" v-slot:footer>
       <slot name="footer" />
     </template>
 

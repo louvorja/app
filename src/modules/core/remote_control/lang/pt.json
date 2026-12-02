@@ -10,11 +10,24 @@
         "invalid_token": "Token inválido",
         "error": "Erro ao acessar link"
     },
-    "info_module": "Executa as músicas de sua aplicação remotamente. Para que esse recurso funcione, este site precisa estar executando dentro da mesma rede do programa. Necessário que o programa esteja pelo menos na versão 26.3.",
+    "info_module": "Funciona com o LouvorJA desktop na versão 26.3 ou mais nova, conectado à mesma rede (Wi-Fi) que este aparelho.",
     "labels": {
         "ip": "IP da Conexão",
         "test_connection": "Testar Conexão",
         "disconnect": "Desconectar",
-        "token": "Token"
+        "token": "Token",
+        "connect": "Conectar",
+        "ip_placeholder": "Ex.: 192.168.0.10:8080"
+    },
+    "status": {
+        "connected": "Conectado ao programa",
+        "disconnected": "Desconectado",
+        "disconnected_hint": "Conecte-se para tocar as músicas no computador do culto",
+        "connected_info": "As músicas escolhidas aqui serão executadas no LouvorJA do computador conectado."
+    },
+    "steps": {
+        "1": "No LouvorJA do computador, abra a opção <b>Transmitir</b>.",
+        "2": "Copie o <b>IP</b> e o <b>Token</b> exibidos lá.",
+        "3": "Cole abaixo e toque em <b>Conectar</b>."
     }
 }

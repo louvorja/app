@@ -2,6 +2,7 @@
     "title": "Músicas",
     "inputs": {
         "search": "Buscar por...",
+        "search_in": "Buscar en",
         "search_disabled": "Seleccione una opción de búsqueda para habilitar la búsqueda!",
         "filter_name": "Nombre",
         "filter_lyric": "Letra",
@@ -16,6 +17,7 @@
     },
     "data": {
         "records": "Registros totales",
+        "musics": "canciones",
         "not_found": "No se encontraron registros con los filtros seleccionados. Intente cambiar los filtros de búsqueda."
     }
 }

@@ -1,4 +1,9 @@
 {
     "title": "Coletâneas",
-    "all_collections": "Todas as Coletâneas"
+    "all_collections": "Todas as Coletâneas",
+    "all": "Todas",
+    "search": "Buscar coletânea...",
+    "category": "Categoria",
+    "collections": "coletâneas",
+    "not_found": "Nenhuma coletânea encontrada com essa busca."
 }

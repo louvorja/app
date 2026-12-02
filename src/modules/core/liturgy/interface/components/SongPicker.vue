@@ -118,6 +118,8 @@ export default {
         id_music: this.selected.id_music,
         name: this.selected.name,
         mode: this.mode,
+        duration: this.selected.duration || null,
+        has_instrumental_music: !!this.selected.has_instrumental_music,
       });
     },
   },

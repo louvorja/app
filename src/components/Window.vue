@@ -13,7 +13,10 @@
     <v-card
       :color="color ? color : ''"
       class="lj-glass-window"
-      :class="{ 'lj-glass-window--fullscreen': isFullscreen }"
+      :class="{
+        'lj-glass-window--fullscreen': isFullscreen,
+        'lj-glass-window--colored': !!color,
+      }"
     >
       <slot name="toolbar">
         <div
@@ -28,8 +31,10 @@
             :title="$t('window.back')"
             @click="close()"
           />
+          <!-- No celular já tem a seta de voltar: o ícone só roubava
+               espaço do título. -->
           <div
-            v-if="icon"
+            v-if="icon && !compact_screen"
             class="d-flex align-center"
             style="margin-left: 20px"
           >
@@ -64,8 +69,9 @@
               <slot name="customize" />
             </l-customization-bar>
 
+            <!-- Divisor só no mobile; no desktop ficava uma linha solta. -->
             <v-divider
-              v-if="$slots.customize || $slots.system_buttons"
+              v-if="compact_screen && ($slots.customize || $slots.system_buttons)"
               vertical
               class="ms-2"
             />
@@ -187,13 +193,17 @@ export default {
       // Painéis "small" (ex: configurações rápidas) continuam como um
       // diálogo centralizado no desktop — telas de conteúdo (o padrão)
       // abrem em tela cheia, com navegação por botão de voltar.
-      return this.compact_screen || this.size != "small";
+      return (
+        this.compact_screen || !["small", "medium"].includes(this.size)
+      );
     },
     w_width() {
       return this.compact_screen
         ? "100%"
         : this.size == "small"
           ? "500px"
+          : this.size == "medium"
+            ? "640px"
           : this.size == "large"
             ? "95%"
             : "90%";
@@ -203,7 +213,9 @@ export default {
         ? "100%"
         : this.size == "small"
           ? "550px"
-          : "90%";
+          : this.size == "medium"
+            ? "88%"
+            : "90%";
     },
   },
   watch: {
@@ -300,9 +312,19 @@ export default {
   overflow: hidden;
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
-  background: rgba(var(--v-theme-surface), 0.9) !important;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
   box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.35);
+}
+
+/* Fundo de vidro só quando a janela não tem cor própria (ex: álbum usa a
+   cor do álbum com texto branco — o vidro claro deixava o texto ilegível). */
+:deep(.lj-glass-window:not(.lj-glass-window--colored)) {
+  background: rgba(var(--v-theme-surface), 0.9) !important;
+}
+
+.lj-glass-window--colored .lj-glass-toolbar {
+  background: rgba(0, 0, 0, 0.12);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 
 :deep(.lj-glass-window--fullscreen) {

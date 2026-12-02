@@ -9,6 +9,7 @@ import shortkey from "vue3-shortkey";
 import VueFullscreen from "vue-fullscreen";
 import "./assets/styles/main.css";
 import "./assets/styles/fonts.css";
+import "./assets/styles/music-list.css";
 import "./assets/styles/layout.scss";
 
 loadFonts();
@@ -37,6 +38,7 @@ import Sermon from "@/helpers/Sermon";
 import Announcement from "@/helpers/Announcement";
 import Egw from "@/helpers/Egw";
 import Flashcards from "@/helpers/Flashcards";
+import Tooltip from "@/helpers/Tooltip";
 app.mixin({
   beforeCreate() {
     this.$userdata = UserData;
@@ -70,4 +72,6 @@ createI18nInstance().then((i18n) => {
   app.use(i18n);
   ModuleManager.init(i18n);
   app.mount("#app");
+  // Legendas estilizadas no lugar das nativas do navegador (atributo title).
+  Tooltip.install();
 });
