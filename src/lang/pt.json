@@ -65,6 +65,18 @@
         "fill": "Ampliar",
         "contain": "Ajustar",
         "cover": "Preencher"
+      },
+      "title": "Personalizar projeção",
+      "subtitle": "As mudanças aparecem na hora na tela de projeção",
+      "close": "Fechar",
+      "image_placeholder": "Link da imagem de fundo",
+      "align": {
+        "left": "Esquerda",
+        "center": "Centro",
+        "right": "Direita",
+        "top": "Topo",
+        "middle": "Meio",
+        "bottom": "Base"
       }
     }
   },
@@ -75,7 +87,8 @@
     "wait": "Aguarde..."
   },
   "popup": {
-    "close": "Fechar Janela"
+    "close": "Fechar Janela",
+    "click_fullscreen": "Clique para tela cheia · duplo clique ou Esc para sair"
   },
   "messages": {
     "file_database_not_found": "Arquivo de dados não encontrado!",

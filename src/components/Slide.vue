@@ -126,7 +126,8 @@ export default {
         backgroundColor: "rgba(0, 0, 0, 0.75)",
         fontSize: `${this.fontSizePc(10)}px`,
         color: "rgb(246, 195, 42)",
-        padding: `0px ${this.fontSizePc(5)}px`,
+        padding: `${this.fontSizePc(1)}px ${this.fontSizePc(5)}px`,
+        borderRadius: `${this.fontSizePc(4)}px`,
         fontFamily: "DINCondensedBold",
         textTransform: "uppercase",
       };
@@ -134,7 +135,9 @@ export default {
     style_text(slide) {
       let style = {
         backgroundColor: "rgba(0, 0, 0, 0.75)",
-        padding: `0px ${this.fontSizePc(5)}px`,
+        // Fundo da letra com cantos arredondados (proporcional à tela).
+        padding: `${this.fontSizePc(1)}px ${this.fontSizePc(5)}px`,
+        borderRadius: `${this.fontSizePc(4)}px`,
         textAlign: "center",
         fontFamily: "DINCondensedBold",
         textTransform: "uppercase",
@@ -177,9 +180,14 @@ export default {
     this.setSlide();
     this.windowResize();
     window.addEventListener("resize", this.windowResize);
+    // A tela cheia simulada (iPhone) muda o tamanho do container sem disparar
+    // "resize" na janela — sem isso a letra ficava pequena no canto.
+    this.resizeObserver = new ResizeObserver(() => this.windowResize());
+    this.resizeObserver.observe(this.$refs.container);
   },
   unmounted() {
     window.removeEventListener("resize", this.windowResize);
+    this.resizeObserver?.disconnect();
   },
 };
 </script>

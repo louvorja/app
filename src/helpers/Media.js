@@ -55,6 +55,10 @@ export default {
       return;
     }
 
+    // Abrir uma música "na mão" cancela a fila de reprodução da coletânea.
+    if (!params.fromQueue) this.clearQueue();
+    this.advancing = false;
+
     this.stopAudio();
     this.clearVariables();
 
@@ -199,10 +203,69 @@ export default {
       return;
     }
 
+    this.clearQueue();
     this.stopAudio();
     this.clearVariables();
     $appdata.set("modules.media.show", false);
     $appdata.set("modules.media.minimized", false);
+  },
+
+  /* ---------- Fila: reproduzir todas as músicas de uma coletânea ---------- */
+
+  // musics: lista de { id_music, track } do álbum.
+  playAll({ musics, id_album = null, mode = "audio" }) {
+    const ids = (musics || [])
+      .slice()
+      .sort((a, b) => (a.track || 0) - (b.track || 0))
+      .map((item) => item.id_music)
+      .filter(Boolean);
+    if (!ids.length) return;
+
+    $appdata.set("modules.media.queue", { ids, index: 0, id_album, mode });
+    this.playQueueIndex(0);
+  },
+
+  queue() {
+    return $appdata.get("modules.media.queue", null);
+  },
+
+  clearQueue() {
+    $appdata.set("modules.media.queue", null);
+  },
+
+  hasNextTrack() {
+    const queue = this.queue();
+    return !!queue && queue.index < queue.ids.length - 1;
+  },
+
+  hasPrevTrack() {
+    const queue = this.queue();
+    return !!queue && queue.index > 0;
+  },
+
+  playQueueIndex(index) {
+    const queue = this.queue();
+    if (!queue || index < 0 || index >= queue.ids.length) return false;
+
+    $appdata.set("modules.media.queue", { ...queue, index });
+    this.open({
+      id_music: queue.ids[index],
+      id_album: queue.id_album,
+      mode: queue.mode,
+      minimized: this.isMinimized(),
+      fromQueue: true,
+    });
+    return true;
+  },
+
+  nextTrack() {
+    const queue = this.queue();
+    return queue ? this.playQueueIndex(queue.index + 1) : false;
+  },
+
+  prevTrack() {
+    const queue = this.queue();
+    return queue ? this.playQueueIndex(queue.index - 1) : false;
   },
 
   async openLyric(params) {
@@ -643,7 +706,14 @@ export default {
     const current_time = $appdata.get("modules.media.config.current_time");
     const duration = $appdata.get("modules.media.config.duration");
     if (!is_paused && current_time >= duration && duration > 0) {
-      this.close(true);
+      // O "timeupdate" dispara várias vezes no fim: avança só uma vez.
+      if (this.advancing) return;
+      if (this.hasNextTrack()) {
+        this.advancing = true;
+        this.nextTrack();
+      } else {
+        this.close(true);
+      }
     }
   },
   getElement() {

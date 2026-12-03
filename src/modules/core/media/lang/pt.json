@@ -10,7 +10,30 @@
         "instrumental": "Playback",
         "no_audio": "Sem Áudio",
         "lyric": "Letra da Música",
-        "track": "Faixa"
+        "track": "Faixa",
+        "slides": "Slides",
+        "open": "Abrir tela de reprodução"
+    },
+    "menu": {
+        "file_sung": "Arquivo Cantado",
+        "file_instrumental": "Arquivo Playback"
+    },
+    "fullscreen": {
+        "close": "Sair da tela cheia",
+        "slides": "Slides",
+        "prev": "Slide anterior",
+        "next": "Próximo slide",
+        "play": "Reproduzir",
+        "pause": "Pausar",
+        "seek": "Posição da música",
+        "rewind": "Voltar 10 segundos",
+        "forward": "Avançar 10 segundos",
+        "mute": "Ativar/desativar som",
+        "volume": "Volume",
+        "queue": "Música da coletânea",
+        "prev_track": "Música anterior",
+        "next_track": "Próxima música",
+        "hint": "Deslize para trocar o slide · toque para ver os controles"
     },
     "inputs": {
         "lazy_load": "Carregamento Dinâmico",

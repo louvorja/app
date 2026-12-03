@@ -1,4 +1,9 @@
 {
     "title": "Colecciones",
-    "all_collections": "Todas las Colecciones"
+    "all_collections": "Todas las Colecciones",
+    "all": "Todas",
+    "search": "Buscar colección...",
+    "category": "Categoría",
+    "collections": "colecciones",
+    "not_found": "No se encontró ninguna colección con esta búsqueda."
 }

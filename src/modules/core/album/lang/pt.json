@@ -1,4 +1,9 @@
 {
+    "play_all": "Reproduzir todas",
+    "collection": "Coletânea",
+    "music": "música",
+    "musics": "músicas",
+    "close": "Fechar",
     "table": {
         "track": "Faixa",
         "music_name": "Nome",

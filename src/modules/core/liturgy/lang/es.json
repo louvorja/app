@@ -1,56 +1,118 @@
 {
   "title": "Liturgia",
   "weekdays": {
+    "sunday": "Domingo",
     "monday": "Lunes",
     "tuesday": "Martes",
     "wednesday": "Miércoles",
     "thursday": "Jueves",
     "friday": "Viernes",
-    "saturday": "Sábado",
-    "sunday": "Domingo"
+    "saturday": "Sábado"
   },
   "weekdays_short": {
+    "sunday": "Dom",
     "monday": "Lun",
     "tuesday": "Mar",
     "wednesday": "Mié",
     "thursday": "Jue",
     "friday": "Vie",
-    "saturday": "Sáb",
-    "sunday": "Dom"
+    "saturday": "Sáb"
   },
-  "column": {
-    "add": "Nueva columna",
-    "name": "Nombre de la columna",
-    "delete_confirm": "¿Eliminar esta columna y todos sus elementos?",
-    "empty": "Arrastra elementos aquí"
-  },
-  "card": {
-    "add": "Agregar elemento",
-    "edit": "Editar elemento",
-    "play": "Proyectar",
-    "stop": "Detener proyección",
-    "delete": "Eliminar elemento",
-    "delete_confirm": "¿Eliminar este elemento de la liturgia?",
-    "type": "Tipo de contenido",
-    "types": {
-      "song": "Música",
-      "bible": "Versículo",
-      "link": "Enlace Externo",
-      "media": "Medio Local",
-      "sermon": "Sermón"
-    },
-    "notes": "Nota (privada)",
-    "notes_hint": "Solo tú ves esto — no aparece en la proyección ni en el PDF exportado."
+  "ribbon": {
+    "items": "Ítems",
+    "mark_on_access": "Marcar como concluido al ejecutar"
   },
   "actions": {
+    "add": "Agregar ítem",
+    "add_block": "Nuevo bloque",
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "clone": "Duplicar",
+    "play": "Proyectar",
+    "stop": "Detener proyección",
+    "more": "Más opciones",
+    "mark_done": "Marcar como concluido",
+    "mark_all": "Marcar todos como concluidos",
+    "unmark_all": "Desmarcar todos",
+    "invert": "Invertir selección",
+    "remove_done": "Eliminar concluidos",
+    "toggle_lock": "Modo presentación (bloquear edición)",
+    "toggle_notes": "Notas del día",
+    "expand": "Expandir",
+    "collapse": "Contraer"
+  },
+  "types": {
+    "song": "Música",
+    "bible": "Versículo",
+    "note": "Nota",
+    "link": "Enlace Externo",
+    "media": "Medio Local",
+    "sermon": "Sermón",
+    "block": "Bloque"
+  },
+  "inputs": {
+    "item_name": "Nombre del ítem",
+    "item_name_placeholder": "Ej.: Bienvenida, Oración inicial, Ofrenda...",
+    "block_name": "Nombre del bloque",
+    "block_placeholder": "Ej.: Apertura, Alabanza, Palabra, Cierre",
+    "block_hint": "Los bloques agrupan los ítems que vienen debajo. Con una hora de inicio, los horarios de los ítems se calculan sumando las duraciones.",
+    "block_time_hint": "Inicio del bloque",
+    "annotation": "Texto de la nota",
+    "annotation_placeholder": "Anota aquí lo que se dirá o recordará...",
+    "color": "Color",
+    "duration_min": "Duración (min)",
+    "time": "Horario",
+    "time_hint": "Opcional; en bloque es automático",
+    "private_notes": "Nota (privada)",
+    "private_notes_hint": "Solo tú lo ves — no aparece en la proyección."
+  },
+  "music": {
+    "versions": "Elegir versión",
+    "sung": "Cantado",
+    "instrumental": "Pista",
+    "no_audio": "Sin audio",
+    "lyric": "Solo letra"
+  },
+  "data": {
+    "empty": "Liturgia vacía",
+    "empty_hint": "Agrega bloques, músicas, versículos y notas para armar el culto de este día.",
+    "total": "Tiempo total estimado"
+  },
+  "units": {
+    "min": "min"
+  },
+  "placeholders": {
+    "untitled": "(Sin título)",
+    "block": "Nuevo bloque"
+  },
+  "notes": {
+    "title": "Notas",
+    "placeholder": "Notas para este día..."
+  },
+  "dialog": {
+    "add_title": "Agregar ítem",
+    "edit_title": "Modificar ítem",
+    "remove_confirm": "¿Realmente deseas eliminar este ítem?",
+    "remove_done_confirm": "¿Eliminar todos los ítems marcados como concluidos?"
+  },
+  "copy": {
+    "title": "Copiar de otro día",
+    "description": "Elige el día de origen para copiar los ítems al día actual.",
+    "select_label": "Día de origen",
+    "confirm": "Copiar",
+    "confirm_text": "¿Copiar la liturgia de <b>{source}</b> y reemplazar la de <b>{target}</b>?<br><b>Esta acción no se puede deshacer.</b>"
+  },
+  "clear": {
+    "title": "Limpiar este día",
+    "confirm_text": "¿Limpiar TODOS los ítems de la liturgia de <b>{day}</b>?<br><b>Esta acción no se puede deshacer.</b>"
   },
   "song": {
     "search": "Buscar música",
     "mode": "Modo de ejecución",
     "mode_audio": "Cantado",
-    "mode_instrumental": "Playback",
+    "mode_instrumental": "Pista",
     "mode_no_audio": "Sin audio",
     "not_selected": "Selecciona una música de la lista"
   },
@@ -85,9 +147,9 @@
     "pdf_description": "Elige los días que deseas incluir en el PDF.",
     "pdf_doc_title": "Programación del Culto",
     "download_pdf": "Descargar PDF",
-    "backup_tooltip": "Exportar archivo de respaldo (todos los días)",
-    "import_tooltip": "Importar archivo de respaldo",
+    "backup_tooltip": "Exportar respaldo (todos los días)",
+    "import_tooltip": "Importar respaldo",
     "import_confirm": "Importar este archivo reemplazará toda la programación actual (todos los días). ¿Deseas continuar?",
-    "import_error": "No se pudo importar este archivo. Verifica que sea un respaldo válido de la Liturgia."
+    "import_error": "No fue posible importar este archivo. Verifica que sea un respaldo válido de la Liturgia."
   }
 }

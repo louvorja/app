@@ -38,6 +38,8 @@ export default {
         language: manifest.language,
         type: "module",
         showInMainMenu: manifest.showInMainMenu || false,
+        // Posição no menu de configurações (menor = mais acima).
+        menuOrder: manifest.menuOrder ?? 50,
         development: manifest.development || false,
         ...(manifest.moduleOptions || {}),
         manifest,

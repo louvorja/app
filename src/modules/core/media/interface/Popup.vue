@@ -9,17 +9,21 @@
     :image_position="slide.image_position"
     :musicianMode="musicianMode"
   />
+  <!-- Música fechada: volta para o fundo de tela fixo. -->
+  <WallpaperScreen v-else-if="wallpaper.enabled" :config="wallpaper" />
 </template>
 
 <script>
 import manifest from "../manifest.json";
 
 import LSlide from "@/components/Slide.vue";
+import WallpaperScreen from "@/modules/core/wallpaper/components/WallpaperScreen.vue";
 
 export default {
   name: "PopupMediaPage",
   components: {
     LSlide,
+    WallpaperScreen,
   },
   computed: {
     /* COMPUTEDS OBRIGATÓRIAS - INÍCIO */
@@ -42,6 +46,9 @@ export default {
     },
     musicianMode() {
       return !!this.$appdata.get("musician_mode");
+    },
+    wallpaper() {
+      return this.$userdata.get("modules.wallpaper") || {};
     },
   },
 };

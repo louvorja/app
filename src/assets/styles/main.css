@@ -115,3 +115,68 @@ body {
         radial-gradient(at 85% 15%, rgba(62, 131, 145, 0.18) 0px, transparent 55%),
         radial-gradient(at 50% 100%, rgba(75, 32, 127, 0.16) 0px, transparent 60%);
 }
+
+/* ---------- Legendas (tooltips) ----------
+   .lj-tooltip: legenda global criada a partir do atributo `title` (helpers/Tooltip.js).
+   .v-tooltip: as do Vuetify recebem o mesmo visual. */
+.lj-tooltip {
+    position: fixed;
+    z-index: 100000;
+    display: none;
+    max-width: 280px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: rgba(22, 27, 38, 0.94);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    white-space: normal;
+    overflow-wrap: break-word;
+    pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.lj-tooltip[data-placement="bottom"] {
+    transform: translateY(-4px) scale(0.97);
+}
+.lj-tooltip.is-visible {
+    opacity: 1;
+    transform: none;
+}
+.lj-tooltip__arrow {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    background: inherit;
+    transform: rotate(45deg);
+    bottom: -4px;
+}
+.lj-tooltip[data-placement="bottom"] .lj-tooltip__arrow {
+    bottom: auto;
+    top: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .lj-tooltip {
+        transition: none;
+    }
+}
+
+.v-tooltip > .v-overlay__content {
+    padding: 6px 11px !important;
+    border-radius: 8px !important;
+    background: rgba(22, 27, 38, 0.94) !important;
+    color: #fff !important;
+    font-size: 12.5px !important;
+    font-weight: 500;
+    line-height: 1.35 !important;
+    letter-spacing: 0.01em;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.18);
+}
