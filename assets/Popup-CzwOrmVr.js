@@ -1,0 +1,1 @@
+import{_ as a,W as n,r as p,o as r,b as c}from"./index-O13o-cPV.js";const t={name:"PopupWallpaperPage",components:{WallpaperScreen:n},computed:{config(){return this.$userdata.get("modules.wallpaper")||{}}}};function s(l,u,_,f,m,e){const o=p("WallpaperScreen");return r(),c(o,{config:e.config},null,8,["config"])}const d=a(t,[["render",s]]);export{d as default};
