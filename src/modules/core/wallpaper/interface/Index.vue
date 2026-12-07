@@ -29,81 +29,8 @@
           {{ t("background") }}
         </div>
 
-        <div class="lj-wp__segment">
-          <button
-            v-for="opt in types"
-            :key="opt.value"
-            type="button"
-            :class="{ 'is-active': cfg.type == opt.value }"
-            @click="cfg.type = opt.value"
-          >
-            <v-icon :icon="opt.icon" size="18" />
-            {{ t(opt.label) }}
-          </button>
-        </div>
-
-        <!-- Imagem -->
-        <template v-if="cfg.type == 'image'">
-          <div class="lj-wp__row">
-            <v-btn
-              :color="$theme.primary()"
-              variant="flat"
-              rounded="lg"
-              prepend-icon="mdi-upload"
-              :loading="loading"
-              @click="$refs.file.click()"
-            >
-              {{ cfg.image ? t("change_image") : t("choose_image") }}
-            </v-btn>
-            <v-btn
-              v-if="cfg.image"
-              variant="tonal"
-              rounded="lg"
-              color="error"
-              prepend-icon="mdi-delete-outline"
-              @click="cfg.image = ''"
-            >
-              {{ t("remove_image") }}
-            </v-btn>
-            <input
-              ref="file"
-              type="file"
-              accept="image/*"
-              hidden
-              @change="onFile"
-            />
-          </div>
-
-          <v-text-field
-            :model-value="isDataUrl ? '' : cfg.image"
-            :placeholder="t('image_link')"
-            prepend-inner-icon="mdi-link-variant"
-            variant="solo-filled"
-            flat
-            rounded="lg"
-            density="compact"
-            hide-details
-            clearable
-            class="mt-3"
-            @update:model-value="(v) => (cfg.image = (v || '').trim())"
-          />
-
-          <div class="lj-wp__label mt-4">{{ t("fit") }}</div>
-          <div class="lj-wp__segment lj-wp__segment--sm">
-            <button
-              v-for="opt in fits"
-              :key="opt.value"
-              type="button"
-              :class="{ 'is-active': cfg.fit == opt.value }"
-              @click="cfg.fit = opt.value"
-            >
-              {{ t(opt.label) }}
-            </button>
-          </div>
-        </template>
-
         <!-- Cor -->
-        <div class="lj-wp__label" :class="cfg.type == 'image' ? 'mt-4' : ''">
+        <div class="lj-wp__label">
           {{ t("color") }}
         </div>
         <div class="lj-wp__swatches">
@@ -203,16 +130,7 @@ const userdata = computed(() => {
 import WallpaperScreen from "../components/WallpaperScreen.vue";
 
 const { proxy } = getCurrentInstance();
-const loading = ref(false);
 
-const types = [
-  { value: "image", label: "type_image", icon: "mdi-image" },
-  { value: "color", label: "type_color", icon: "mdi-palette" },
-];
-const fits = [
-  { value: "cover", label: "fit_cover" },
-  { value: "contain", label: "fit_contain" },
-];
 const colors = [
   "#000000",
   "#0f172a",
@@ -243,44 +161,8 @@ const cfg = computed(() => {
   );
 });
 
-const isDataUrl = computed(() =>
-  String(cfg.value?.image || "").startsWith("data:"),
-);
-
 function sameColor(c) {
   return String(cfg.value?.color || "").toLowerCase() == c.toLowerCase();
-}
-
-// Reduz a imagem (máx. 1920px, JPEG) para caber no armazenamento do aparelho.
-function onFile(e) {
-  const file = e.target.files?.[0];
-  e.target.value = "";
-  if (!file) return;
-  loading.value = true;
-
-  const reader = new FileReader();
-  reader.onerror = () => fail();
-  reader.onload = () => {
-    const img = new Image();
-    img.onerror = () => fail();
-    img.onload = () => {
-      const scale = Math.min(1, 1920 / img.width, 1080 / img.height);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      cfg.value.image = canvas.toDataURL("image/jpeg", 0.85);
-      cfg.value.type = "image";
-      loading.value = false;
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function fail() {
-  loading.value = false;
-  proxy.$alert.error({ text: t("image_error"), translate: false });
 }
 
 function project() {

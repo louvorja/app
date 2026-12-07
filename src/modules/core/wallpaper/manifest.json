@@ -12,10 +12,7 @@
   },
   "customization": {
     "enabled": { "type": "boolean", "default": true },
-    "type": { "type": "string", "default": "color" },
     "color": { "type": "color", "default": "#000000" },
-    "image": { "type": "image", "default": "" },
-    "fit": { "type": "object-fit", "default": "cover" },
     "dim": { "type": "number", "default": 0 },
     "message": { "type": "string", "default": "" },
     "show_clock": { "type": "boolean", "default": false }

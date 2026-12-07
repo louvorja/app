@@ -1,0 +1,40 @@
+{
+    "title": "Transmitir",
+    "messages": {
+        "url_not_provided": "Informe o IP da conexão",
+        "failed_to_connect": "Falha ao conectar! Verifique se a url está correta e se o programa está transmitindo.",
+        "http_error": "Erro HTTP",
+        "invalid_url": "Url inválida",
+        "success": "Conexão realizada com sucesso!",
+        "get_ip": "Obtenha o IP através da opção 'Transmitir' do programa",
+        "invalid_token": "Token inválido",
+        "error": "Erro ao acessar link"
+    },
+    "info_module": "Executa as músicas de sua aplicação remotamente. Para que esse recurso funcione, este site precisa estar executando dentro da mesma rede do programa. Necessário que o programa esteja pelo menos na versão 26.3.",
+    "labels": {
+        "ip": "IP da Conexão",
+        "test_connection": "Testar Conexão",
+        "disconnect": "Desconectar",
+        "token": "Token"
+    },
+    "transmit": {
+        "title": "Transmitir",
+        "info": "Ative para permitir que outros dispositivos na mesma rede controlem este programa remotamente, e para gerar uma página de transmissão (letras/fundo) para uso no OBS ou vMix.",
+        "start": "Ativar",
+        "stop": "Desativar",
+        "running": "Ativado",
+        "stopped": "Desativado",
+        "token": "Token de acesso",
+        "regenerate_token": "Gerar novo token",
+        "regenerate_confirm": "Gerar um novo token desconecta os dispositivos já conectados. Continuar?",
+        "address": "Endereço",
+        "control_page": "Página de controle remoto",
+        "mirror_page": "Página de transmissão (OBS/vMix)",
+        "copy": "Copiar",
+        "copied": "Copiado!",
+        "firewall_warning": "Não foi possível liberar a porta automaticamente no Firewall do Windows. Se o QR code não abrir no celular, tente executar o LouvorJA como administrador ou libere a porta manualmente no Firewall do Windows.",
+        "other_ips": "Se o QR code não abrir, seu computador pode ter mais de uma rede — tente um destes endereços manualmente:",
+        "select_network": "Rede/IP a usar",
+        "select_network_hint": "Se o computador tiver mais de uma rede ativa (Wi-Fi, Ethernet, etc.), escolha a que o celular/OBS conseguem alcançar."
+    }
+}

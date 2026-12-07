@@ -1,0 +1,86 @@
+{
+  "id": "sorteio",
+  "name": "Sorteio",
+  "description": "Sorteio de números",
+  "category": "utilities",
+  "icon": "mdi-dice-multiple-outline",
+  "customization": {
+    "initial": {
+      "default": null
+    },
+    "final": {
+      "default": null
+    },
+    "animation_time": {
+      "default": 1.5
+    },
+    "font_size": {
+      "type": "font-size",
+      "label": "customization.size",
+      "default": 30,
+      "max": 150
+    },
+    "label_font_size": {
+      "type": "font-size",
+      "label": "customization.label_size",
+      "default": 20,
+      "max": 120
+    },
+    "panel_font_size": {
+      "type": "font-size",
+      "label": "customization.panel_size",
+      "default": 14
+    },
+    "show_numbers": {
+      "default": true
+    },
+    "show_drawn": {
+      "default": true
+    },
+    "font": {
+      "type": "font",
+      "label": "customization.font",
+      "default": "Arial, sans-serif"
+    },
+    "font_color": {
+      "type": "color",
+      "label": "customization.color",
+      "default": null
+    },
+    "background_color": {
+      "type": "color",
+      "label": "customization.color",
+      "default": null
+    },
+    "border_spacing": {
+      "type": "border-spacing",
+      "label": "customization.border",
+      "default": 10
+    },
+    "image": {
+      "type": "image",
+      "label": "customization.image",
+      "default": ""
+    },
+    "image_opacity": {
+      "type": "opacity",
+      "label": "customization.transparency",
+      "default": 100
+    },
+    "image_fit": {
+      "type": "object-fit",
+      "label": "customization.adjust",
+      "default": "cover"
+    },
+    "animated_bg": {
+      "type": "animated-bg",
+      "label": "customization.animated_bg",
+      "default": "none"
+    },
+    "animated_bg_color": {
+      "type": "color",
+      "label": "customization.animated_bg_color",
+      "default": "#7aa0ff"
+    }
+  }
+}

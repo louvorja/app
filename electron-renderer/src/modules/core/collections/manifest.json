@@ -1,0 +1,10 @@
+{
+  "id": "collections",
+  "name": "Coletâneas",
+  "description": "Lista as coletâneas",
+  "category": "musics",
+  "icon": "mdi-music-box-multiple",
+  "dependencies": [
+    "album"
+  ]
+}

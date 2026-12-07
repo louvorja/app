@@ -1,0 +1,25 @@
+{
+    "title": "Coletâneas",
+    "all_collections": "Todas as Coletâneas",
+    "custom_collections_category": "Coletâneas Personalizadas",
+    "table": {
+        "track": "Faixa",
+        "music_name": "Nome",
+        "duration": "Duração"
+    },
+    "actions": {
+        "play_all": "Reproduzir todos",
+        "stop_all": "Parar",
+        "present": "Apresentar",
+        "edit_in_editor": "Abrir no Editor"
+    },
+    "data": {
+        "empty_collection": "Coletânea vazia"
+    },
+    "all": "Todas",
+    "search": "Buscar coletânea...",
+    "category": "Categoria",
+    "collections": "coletâneas",
+    "not_found": "Nenhuma coletânea encontrada com essa busca.",
+    "collections_musics": "músicas"
+}
