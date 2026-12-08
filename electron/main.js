@@ -530,8 +530,10 @@ function createLoadingWindow() {
     show: true,
   });
 
+  // Em dev o arquivo fica no public da interface Electron (electron-renderer/),
+  // não no public do web (raiz). Em produção o Vite copia para dist/.
   const loadingPath = isDev
-    ? path.join(__dirname, '../public/loading.html')
+    ? path.join(__dirname, '../electron-renderer/public/loading.html')
     : path.join(__dirname, '../dist/loading.html');
 
   // Igual ao LouvorJA Delphi original: abrir um .slja (duplo clique/"Abrir
