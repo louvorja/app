@@ -414,32 +414,18 @@ export default {
   },
   watch: {
     isRunning() {
-      if (this.mode === 'countdown') {
-        // Resincroniza countdownNow SEMPRE que isRunning muda, mesmo ao parar
-        // — sem isso, quando o operador para o regressivo (auto_stop_at_zero)
-        // o último valor congelado podia ser de ANTES de cruzar o zero (o
-        // check do operador roda a cada 500ms, o timer local daqui a cada
-        // 250ms — ambos podem "empatar" com o restante ainda em +Xms),
-        // travando o mostrador acima de zero pra sempre e a mensagem nunca
-        // aparecendo. Ler `new Date()` de novo aqui garante um instante igual
-        // ou posterior ao que o operador já confirmou como zerado.
-        this.countdownNow = new Date();
-        clearInterval(this.countdownTimer);
-        if (this.isRunning) {
-          this.countdownTimer = setInterval(() => {
-            this.countdownNow = new Date();
-          }, 250);
-        }
-        return;
-      }
-      if (this.isRunning) {
-        this.timer = setInterval(() => {
-          this.now = new Date();
-        }, 10);
-      } else {
-        clearInterval(this.timer);
+      this.syncClockTimers();
+      // Ao parar o normal, congela o tempo na pausa (o regressivo já congela
+      // pelo countdownNow resincronizado em syncClockTimers).
+      if (!this.isRunning && this.mode !== 'countdown') {
         this.now = this.pausedTime;
       }
+    },
+    // Se o modo mudar com o cronômetro já rodando, o relógio do novo modo
+    // precisa começar (antes só o watch de isRunning iniciava os timers, e o
+    // regressivo podia ficar travado no valor de quando a tela montou).
+    mode() {
+      this.syncClockTimers();
     },
     // Dispara o timer real (setTimeout, não o countdownTimer — que pode já
     // estar parado nesse momento) que esconde a mensagem/pisca depois da
@@ -450,6 +436,32 @@ export default {
     },
   },
   methods: {
+    // Mantém exatamente um relógio ativo conforme o modo e o estado atuais:
+    // - regressivo rodando: countdownNow avança a cada 250 ms (zero e mensagem
+    //   dependem disso);
+    // - normal rodando: now avança a cada 10 ms;
+    // - parado: nenhum relógio roda (o valor fica congelado).
+    syncClockTimers() {
+      clearInterval(this.timer);
+      this.timer = null;
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+      if (!this.isRunning) {
+        if (this.mode === 'countdown') this.countdownNow = new Date();
+        return;
+      }
+      if (this.mode === 'countdown') {
+        this.countdownNow = new Date();
+        this.countdownTimer = setInterval(() => {
+          this.countdownNow = new Date();
+        }, 250);
+      } else {
+        this.timer = setInterval(() => {
+          this.now = new Date();
+        }, 10);
+      }
+    },
+
     // Usado tanto pelo watch de zeroReached quanto pelo mounted() — uma
     // janela de saída/retorno pode montar já com o regressivo zerado (o
     // alerta já ativo), e o watch sozinho só reage a MUDANÇAS, não ao
@@ -546,18 +558,7 @@ export default {
     this.$watch("isActive", (on) => { if (on) this.$nextTick(() => this.windowResize()); });
     this.syncEndMessageTimer(this.zeroReached);
 
-    if (this.isRunning) {
-      if (this.mode === 'countdown') {
-        this.countdownNow = new Date();
-        this.countdownTimer = setInterval(() => {
-          this.countdownNow = new Date();
-        }, 250);
-      } else {
-        this.timer = setInterval(() => {
-          this.now = new Date();
-        }, 10);
-      }
-    }
+    this.syncClockTimers();
   },
   unmounted() {
     window.removeEventListener("resize", this.windowResize);
