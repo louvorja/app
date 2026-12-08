@@ -94,9 +94,10 @@ export default {
       this.releases = [];
       try {
         // Sequência de releases: da mais nova no GitHub até a versão instalada
-        let list = await this.$electron.updaterGetReleaseHistory(version);
+        const locale = this.$i18n.locale?.value || this.$i18n.locale;
+        let list = await this.$electron.updaterGetReleaseHistory(version, locale);
         if (!Array.isArray(list) || !list.length) {
-          const single = await this.$electron.updaterGetReleaseNotes(version);
+          const single = await this.$electron.updaterGetReleaseNotes(version, locale);
           list = single ? [single] : [];
         }
         if (!list.length) {

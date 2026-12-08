@@ -49,7 +49,7 @@ const { app, ipcMain, shell, BrowserWindow } = require('electron');
 const https = require('https');
 const fs    = require('fs');
 const path  = require('path');
-const { RELEASE_NOTES } = require('./release-notes');
+const { RELEASE_NOTES, getNotes } = require('./release-notes');
 
 let autoUpdater = null;
 
@@ -377,16 +377,17 @@ async function checkGithubAndSetState() {
  * Retorna { version, name, body, bodyHtml, url } ou null se a release não
  * existir (ex.: versão de dev sem tag publicada ainda).
  */
-async function getCurrentReleaseNotes(version) {
+async function getCurrentReleaseNotes(version, locale) {
   // Novidades vêm de electron/release-notes.js (não do GitHub do louvorja).
   const v = String(version || app.getVersion()).replace(/^v/, '');
   const entry = RELEASE_NOTES.find((r) => r.version === v);
   if (!entry) return null;
+  const n = getNotes(entry, locale);
   return {
     version: entry.version,
-    name: entry.name,
-    body: entry.body,
-    bodyHtml: await renderMarkdown(entry.body),
+    name: n.name,
+    body: n.body,
+    bodyHtml: await renderMarkdown(n.body),
     url: null,
   };
 }
@@ -396,7 +397,7 @@ async function getCurrentReleaseNotes(version) {
  * GitHub, da mais nova para a mais antiga — o modal de novidades mostra a
  * sequência inteira, não só a versão instalada. Betas entram também.
  */
-async function getReleaseHistory(fromVersion) {
+async function getReleaseHistory(fromVersion, locale) {
   // Versões até a instalada (inclusive), da mais nova para a mais antiga.
   const from = String(fromVersion || app.getVersion()).replace(/^v/, '');
   const list = RELEASE_NOTES
@@ -405,11 +406,12 @@ async function getReleaseHistory(fromVersion) {
     .slice(0, 10);
   const out = [];
   for (const r of list) {
+    const n = getNotes(r, locale);
     out.push({
       version: r.version,
-      name: r.name,
-      body: r.body,
-      bodyHtml: await renderMarkdown(r.body),
+      name: n.name,
+      body: n.body,
+      bodyHtml: await renderMarkdown(n.body),
       url: null,
     });
   }
@@ -642,8 +644,8 @@ function init({ channel = 'latest', autoCheck = true, autoDownload = false, useB
   ipcMain.handle('updater:status', () => status());
   ipcMain.handle('updater:setOptions', (_e, opts) => setOptions(opts));
   ipcMain.handle('updater:openReleasePage', () => openReleasePage());
-  ipcMain.handle('updater:getReleaseNotes', (_e, version) => getCurrentReleaseNotes(version));
-  ipcMain.handle('updater:getReleaseHistory', (_e, version) => getReleaseHistory(version));
+  ipcMain.handle('updater:getReleaseNotes', (_e, version, locale) => getCurrentReleaseNotes(version, locale));
+  ipcMain.handle('updater:getReleaseHistory', (_e, version, locale) => getReleaseHistory(version, locale));
 
   // Verifica automaticamente só em build empacotada — em dev (`npm run
   // electron:dev`, app.isPackaged=false) cada restart do processo dispararia

@@ -202,8 +202,8 @@ contextBridge.exposeInMainWorld('electron', {
   updaterStatus:          () => ipcRenderer.invoke('updater:status'),
   updaterSetOptions:      (opts) => ipcRenderer.invoke('updater:setOptions', opts),
   updaterOpenReleasePage: () => ipcRenderer.invoke('updater:openReleasePage'),
-  updaterGetReleaseNotes: (version) => ipcRenderer.invoke('updater:getReleaseNotes', version),
-  updaterGetReleaseHistory: (version) => ipcRenderer.invoke('updater:getReleaseHistory', version),
+  updaterGetReleaseNotes: (version, locale) => ipcRenderer.invoke('updater:getReleaseNotes', version, locale),
+  updaterGetReleaseHistory: (version, locale) => ipcRenderer.invoke('updater:getReleaseHistory', version, locale),
 
   // ── Telas / displays ─────────────────────────────────────────────────────
   getScreens: () => ipcRenderer.invoke('screen:get-all'),
