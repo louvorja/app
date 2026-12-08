@@ -1,5 +1,6 @@
 <template>
   <v-navigation-drawer
+    class="lj-menu"
     v-model="show"
     :location="$vuetify.display.width < 600 ? 'bottom' : undefined"
     temporary
@@ -153,3 +154,11 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* Menu lateral com cantos arredondados do lado da tela (o menu abre pela esquerda) */
+.lj-menu {
+  border-radius: 0 16px 16px 0;
+  overflow: hidden;
+}
+</style>
