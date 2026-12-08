@@ -80,6 +80,21 @@ export default {
     releases: [],
   }),
 
+  computed: {
+    // Idioma atual do app (vue-i18n: $i18n.locale pode ser ref ou string)
+    currentLocale() {
+      return this.$i18n.locale?.value || this.$i18n.locale;
+    },
+  },
+
+  watch: {
+    // O diálogo pode abrir no boot, antes do operador escolher o idioma.
+    // Se o idioma mudar com o diálogo aberto, busca as notas de novo.
+    currentLocale() {
+      if (this.dialog && this.version) this.open(this.version);
+    },
+  },
+
   methods: {
     // Chamado pelo App.vue depois de checar se a versão instalada ainda não
     // foi vista (skip_release_notes_version no electron-store) — busca o
