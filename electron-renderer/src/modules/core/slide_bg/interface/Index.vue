@@ -35,8 +35,7 @@
           {
             name: t('shadow_box_section'),
             items: [
-              'text_shadow',
-              ['shadow_intensity', 'shadow_blur'],
+              ['text_shadow', 'shadow_intensity', 'shadow_blur'],
               'text_box',
               ['box_opacity', 'box_border', 'box_border_color'],
             ],
