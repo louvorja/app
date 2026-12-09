@@ -405,7 +405,13 @@ export default {
         : 0;
       return this.formatMs(elapsedTime);
     },
+    // Com "Desligar ao zerar tempo", o regressivo para em 00:00: o mostrador
+    // trava em zero em vez de mostrar o resíduo (ms) desde o último tick.
+    // Sem auto-stop, passado do zero mostra o tempo excedido (isOvertime).
     formattedRemaining() {
+      if (this.remainingMs < 0 && this.userdata.auto_stop_at_zero) {
+        return this.formatMs(0);
+      }
       return this.formatMs(Math.abs(this.remainingMs));
     },
     displayTime() {
