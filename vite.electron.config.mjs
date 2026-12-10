@@ -28,6 +28,10 @@ export default ({ mode }) => {
   return defineConfig({
     // Em builds para Electron, usa caminhos relativos (file://)
     root: path.resolve(__dirname, "electron-renderer"),
+    // .env/.env.production ficam na raiz do app-main (compartilhados com o
+    // web). Sem isso o Vite procura em electron-renderer/ e as variáveis
+    // VITE_* (URL da API, token, arquivos) ficam vazias no app.
+    envDir: __dirname,
     base: isElectronBuild ? "./" : (process.env.VITE_BASE_URL ?? "/"),
     plugins: [
       vue(),

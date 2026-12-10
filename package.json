@@ -18,7 +18,7 @@
     "files": "node node/server.js",
     "git:tag": "git tag -a -f v%npm_package_version% -m \"Versão %npm_package_version%\" && git push origin -f v%npm_package_version% && git push -u origin main",
     "electron:dev": "concurrently -n VITE,ELECTRON -c yellow,blue \"cross-env VITE_DISABLE_PWA=true vite --config vite.electron.config.mjs --port 5003 --strictPort\" \"wait-on http://localhost:5003 && cross-env ELECTRON_DEV_PORT=5003 node electron/dev.js\"",
-    "electron:build": "node scripts/prepare-bundle.js --bundle-only && cross-env ELECTRON_BUILD=true vite build --config vite.electron.config.mjs && electron-builder",
+    "electron:build": "cross-env ELECTRON_BUILD=true vite build --config vite.electron.config.mjs && electron-builder --publish never",
     "electron:preview": "cross-env ELECTRON_BUILD=true vite build --config vite.electron.config.mjs && node electron/dev.js",
     "electron:pack": "cross-env ELECTRON_BUILD=true vite build --config vite.electron.config.mjs && electron-builder --dir"
   },
@@ -93,7 +93,7 @@
     "copyright": "Copyright © 2026 Louvor JA",
     "directories": {
       "output": "release",
-      "buildResources": "public"
+      "buildResources": "electron-renderer/public"
     },
     "files": [
       "dist/**/*",
@@ -110,7 +110,7 @@
           ]
         }
       ],
-      "icon": "public/ico/favicon.ico"
+      "icon": "electron-renderer/public/ico/favicon.ico"
     },
     "nsis": {
       "oneClick": false,
