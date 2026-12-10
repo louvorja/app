@@ -27,3 +27,11 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# variáveis de ambiente (contêm tokens/segredos)
+.env
+.env.*
+!.env.example
+
+# Saída do electron-builder (instaladores)
+/release

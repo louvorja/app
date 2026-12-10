@@ -1,0 +1,163 @@
+@font-face {
+    font-family: "DINCondensedBold";
+    src: url("@/assets/fonts/din-condensed-bold.ttf") format("truetype");
+    font-weight: bold;
+    font-style: normal;
+}
+
+
+html,
+body {
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* SCROLL */
+*::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    border-radius: 8px;
+    background-color: #f3f3f3;
+}
+
+*::-webkit-scrollbar-track:hover {
+    background-color: #efefef;
+}
+
+*::-webkit-scrollbar-track:active {
+    background-color: #e7e7e7;
+}
+
+*::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    background-color: #dedede;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: #d2d2d2;
+}
+
+*::-webkit-scrollbar-thumb:active {
+    background-color: #a6a6a6;
+}
+
+/* SCROLL DARK */
+.v-theme--dark *::-webkit-scrollbar-track {
+    background-color: #1a1919;
+}
+
+.v-theme--dark *::-webkit-scrollbar-track:hover {
+    background-color: #141414;
+}
+
+.v-theme--dark *::-webkit-scrollbar-track:active {
+    background-color: #0f0f0f;
+}
+
+.v-theme--dark *::-webkit-scrollbar-thumb {
+    background-color: #111010;
+}
+
+.v-theme--dark *::-webkit-scrollbar-thumb:hover {
+    background-color: #0c0b0b;
+}
+
+.v-theme--dark *::-webkit-scrollbar-thumb:active {
+    background-color: #030303;
+}
+
+.no-select {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+/* SCROLL DISCRETO em todas as páginas (mesmo visual do centro de downloads):
+   barra fina, fundo transparente e alça suave que só fica mais forte ao passar o mouse. */
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track:hover,
+*::-webkit-scrollbar-track:active,
+.v-theme--dark *::-webkit-scrollbar-track,
+.v-theme--dark *::-webkit-scrollbar-track:hover,
+.v-theme--dark *::-webkit-scrollbar-track:active {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.18);
+}
+
+.v-theme--dark *::-webkit-scrollbar-thumb,
+.v-theme--dark *::-webkit-scrollbar-thumb:hover,
+.v-theme--dark *::-webkit-scrollbar-thumb:active {
+    background-color: rgba(145, 169, 198, 0.28);
+}
+
+.v-theme--dark *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(145, 169, 198, 0.5);
+}
+
+/* ── Janelas e diálogos no mesmo visual do Centro de Downloads ─────────────
+   Mesmas cores do load inicial (public/loading.html): degradê azul-escuro
+   #0d1929 → #142338 → #0b1520, com o brilho azul (#0097D7) no alto à
+   esquerda e o dourado (#F8C800) embaixo à direita. Os cartões com esta
+   classe usam o tema interno "lja-glass" (src/plugins/vuetify.js): escuro
+   como o Centro de Downloads, com ícones/realces em azul claro (#4FB6EC). */
+.lja-glass {
+  --v-theme-surface: 19, 33, 58;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(0, 151, 215, 0.28), transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(248, 200, 0, 0.14), transparent 50%),
+    linear-gradient(145deg, #0d1929 0%, #142338 55%, #0b1520 100%) !important;
+  color: #eef4ff;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+/* Partes internas transparentes: o degradê aparece por inteiro, sem faixas cinza */
+.lja-glass .v-list,
+.lja-glass .v-toolbar,
+.lja-glass .v-tabs,
+.lja-glass .v-card-text,
+.lja-glass .v-card-actions,
+.lja-glass .l-toolbar-card {
+  background: transparent !important;
+}
+
+/* Selo redondo dos ícones de cabeçalho (Sincronizar arquivos, Novidades...):
+   azul claro sobre um círculo azul translúcido, combinando com o degradê */
+.lja-badge {
+  background: linear-gradient(145deg, rgba(79, 182, 236, 0.3), rgba(0, 151, 215, 0.14)) !important;
+  border: 1px solid rgba(79, 182, 236, 0.45);
+  color: #7fcdf4 !important;
+}
+.lja-badge .v-icon {
+  color: #7fcdf4 !important;
+}
+
+/* Fundo de trabalho (tela inicial): gradiente sutil com as cores oficiais
+   da igreja — mesmo visual do app web (app-main). */
+.bg-main {
+    background-image:
+        radial-gradient(at 15% 0%, rgba(0, 51, 102, 0.10) 0px, transparent 55%),
+        radial-gradient(at 85% 15%, rgba(62, 131, 145, 0.10) 0px, transparent 55%),
+        radial-gradient(at 50% 100%, rgba(75, 32, 127, 0.06) 0px, transparent 60%);
+    background-attachment: fixed;
+}
+
+.v-theme--dark .bg-main {
+    background-image:
+        radial-gradient(at 15% 0%, rgba(0, 51, 102, 0.35) 0px, transparent 55%),
+        radial-gradient(at 85% 15%, rgba(62, 131, 145, 0.18) 0px, transparent 55%),
+        radial-gradient(at 50% 100%, rgba(75, 32, 127, 0.16) 0px, transparent 60%);
+}

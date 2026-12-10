@@ -1,0 +1,8 @@
+{
+  "id": "media",
+  "name": "Slide",
+  "description": "Monta o slide da música (função $media.open)",
+  "category": null,
+  "icon": null,
+  "dependencies": []
+}

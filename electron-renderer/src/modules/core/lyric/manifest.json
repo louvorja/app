@@ -1,0 +1,8 @@
+{
+  "id": "lyric",
+  "name": "Letra",
+  "description": "Exibe a letra da música (função $media.openLyric)",
+  "category": null,
+  "icon": null,
+  "dependencies": []
+}

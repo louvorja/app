@@ -1,13 +1,6 @@
 <template>
   <!-- Papel de parede da projeção (também usado na prévia). -->
   <div class="lj-wall" :style="{ backgroundColor: config.color || '#000' }">
-    <img
-      v-if="config.type == 'image' && config.image"
-      :src="config.image"
-      class="lj-wall__img"
-      :style="{ objectFit: config.fit || 'cover' }"
-      alt=""
-    />
     <div
       v-if="config.dim > 0"
       class="lj-wall__dim"
@@ -53,13 +46,6 @@ export default {
   inset: 0;
   overflow: hidden;
   container-type: size;
-}
-.lj-wall__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 .lj-wall__dim {
   position: absolute;

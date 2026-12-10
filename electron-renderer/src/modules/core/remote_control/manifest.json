@@ -1,0 +1,13 @@
+{
+  "id": "remote_control",
+  "name": "Transmitir",
+  "description": "Ativa o servidor local de controle remoto e a página de transmissão (letras/fundo) para uso no OBS ou vMix.",
+  "category": null,
+  "showInMainMenu": true,
+  "icon": "mdi-broadcast",
+  "dependencies": [],
+  "moduleOptions": {
+    "width": 640,
+    "height": 640
+  }
+}

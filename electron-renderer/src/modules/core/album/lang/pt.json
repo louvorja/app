@@ -1,0 +1,15 @@
+{
+    "play_all": "Reproduzir todas",
+    "stop": "Parar",
+    "collection": "Coletânea",
+    "music": "música",
+    "musics": "músicas",
+    "close": "Fechar",
+    "minimize": "Minimizar",
+    "download": "Baixar álbum — Centro de Downloads",
+    "table": {
+        "track": "Faixa",
+        "music_name": "Nome",
+        "duration": "Duração"
+    }
+}

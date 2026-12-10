@@ -1,0 +1,40 @@
+{
+    "title": "Transmitir",
+    "messages": {
+        "url_not_provided": "Informe la IP de la conexión",
+        "failed_to_connect": "¡Error al conectar! Verifique si la URL es correcta y si el programa está transmitiendo.",
+        "http_error": "Error HTTP",
+        "invalid_url": "URL inválida",
+        "success": "¡Conexión realizada con éxito!",
+        "get_ip": "Obtenga la dirección IP utilizando la opción 'Transmitir' del programa.",
+        "invalid_token": "Token inválido",
+        "error": "Error al acceder al enlace"
+    },
+    "info_module": "Ejecuta las canciones de su aplicación de forma remota. Para que este recurso funcione, este sitio debe estar ejecutándose dentro de la misma red del programa. Es necesario que el programa esté al menos en la versión 26.3.",
+    "labels": {
+        "ip": "IP de la Conexión",
+        "test_connection": "Probar Conexión",
+        "disconnect": "Desconectar",
+        "token": "Token"
+    },
+    "transmit": {
+        "title": "Transmitir",
+        "info": "Active para permitir que otros dispositivos en la misma red controlen este programa de forma remota, y para generar una página de transmisión (letras/fondo) para usar en OBS o vMix.",
+        "start": "Activar",
+        "stop": "Desactivar",
+        "running": "Activado",
+        "stopped": "Desactivado",
+        "token": "Token de acceso",
+        "regenerate_token": "Generar nuevo token",
+        "regenerate_confirm": "Generar un nuevo token desconecta los dispositivos ya conectados. ¿Continuar?",
+        "address": "Dirección",
+        "control_page": "Página de control remoto",
+        "mirror_page": "Página de transmisión (OBS/vMix)",
+        "copy": "Copiar",
+        "copied": "¡Copiado!",
+        "firewall_warning": "No fue posible liberar el puerto automáticamente en el Firewall de Windows. Si el código QR no abre en el celular, intente ejecutar LouvorJA como administrador o libere el puerto manualmente en el Firewall de Windows.",
+        "other_ips": "Si el código QR no abre, su computadora puede tener más de una red — pruebe una de estas direcciones manualmente:",
+        "select_network": "Red/IP a usar",
+        "select_network_hint": "Si la computadora tiene más de una red activa (Wi-Fi, Ethernet, etc.), elija la que el celular/OBS puedan alcanzar."
+    }
+}

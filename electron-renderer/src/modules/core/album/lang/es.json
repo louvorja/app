@@ -1,0 +1,15 @@
+{
+    "play_all": "Reproducir todas",
+    "stop": "Detener",
+    "collection": "Colección",
+    "music": "canción",
+    "musics": "canciones",
+    "close": "Cerrar",
+    "minimize": "Minimizar",
+    "download": "Descargar álbum — Centro de Descargas",
+    "table": {
+        "track": "Pista",
+        "music_name": "Nombre",
+        "duration": "Duración"
+    }
+}

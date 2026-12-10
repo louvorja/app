@@ -1,0 +1,10 @@
+{
+  "active": true,
+  "development": true,
+  "id": "counter",
+  "name": "Counter Module",
+  "description": "Simple counter utility",
+  "category": "utilities",
+  "icon": "mdi-counter",
+  "dependencies": []
+}
