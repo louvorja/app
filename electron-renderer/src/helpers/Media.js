@@ -327,6 +327,7 @@ const Media = {
                 if (val === "download_song") {
                   const downloaded = await $electron.mediaDownloadFile({
                     url: rawUrl,
+                    albumId: albumEntry?.id_album || id_album || null,
                     albumName: albumEntry?.name || null,
                     filesBaseUrl: import.meta.env.VITE_URL_FILES,
                     token: import.meta.env.VITE_API_TOKEN,
@@ -557,6 +558,7 @@ const Media = {
               if (val === "download_song") {
                 const downloaded = await $electron.mediaDownloadFile({
                   url: rawSwitchUrl,
+                  albumId: albumEntry?.id_album || id_album || null,
                   albumName: albumEntry?.name || null,
                   filesBaseUrl: import.meta.env.VITE_URL_FILES,
                   token: import.meta.env.VITE_API_TOKEN,

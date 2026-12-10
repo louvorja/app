@@ -1941,18 +1941,55 @@ function setupIpc(mainWindow) {
   };
   ipcMain.handle('media:resolve-file', (_, filename) => resolveLocalAudioFile(filename));
 
+  // Pasta "ANO - Álbum" de uma música baixada avulsa — mesma convenção do
+  // download do álbum inteiro (resolveAlbumFolder). O renderer só conhece o
+  // nome do álbum (sem o ano): usado direto, a música ia para
+  // "musicas/Eu Creio/" em vez de "musicas/2017 - Eu Creio/", e o álbum
+  // baixado depois ficava espalhado em duas pastas.
+  const YEAR_OR_ES_FOLDER_RE = /^(es\/)?\d{4}/;
+  function downloadFolderFromUrl(url) {
+    const norm = String(url || '').replace(/\\/g, '/').split(/[?#]/)[0];
+    const m = norm.match(/\/musics\/(pt|es)\/([^/]+)\//i)
+      || norm.match(/^app-local:\/\/musicas\/((?:es\/)?)([^/]+)\//i)
+      || norm.match(/\/config\/musicas\/((?:es\/)?)([^/]+)\//i);
+    if (!m) return null;
+    let folder = m[2];
+    try { folder = decodeURIComponent(folder); } catch (_) { /* mantém */ }
+    return (/^es\/?$/i.test(m[1]) ? 'es/' : '') + folder;
+  }
+  function readAlbumData(albumId) {
+    if (!albumId) return null;
+    try {
+      const fp = path.join(getDbDir(), `album_${albumId}.json`);
+      if (fs.existsSync(fp)) return JSON.parse(fs.readFileSync(fp, 'utf8'));
+    } catch (_) { /* */ }
+    try { if (sqliteReader.isOpen()) return sqliteReader.get(`album_${albumId}`) || null; } catch (_) { /* */ }
+    return null;
+  }
+  // Ordem: pasta do álbum no banco (com ano) → pasta com ano na URL da música
+  // (modo online, álbum fora do banco local) → nome do álbum (como antes).
+  function resolveDownloadFolder({ url, albumId, albumName }) {
+    const album = readAlbumData(albumId);
+    const fromAlbum = album ? resolveAlbumFolder(album) : '';
+    if (YEAR_OR_ES_FOLDER_RE.test(fromAlbum)) return fromAlbum;
+    const fromUrl = downloadFolderFromUrl(url);
+    if (fromUrl && YEAR_OR_ES_FOLDER_RE.test(fromUrl)) return fromUrl;
+    return fromAlbum || albumName || null;
+  }
+
   // Baixa um único arquivo de música (áudio/instrumental) sob demanda — usado pelo
   // prompt "Baixar Música" no modo online, sem precisar escanear o álbum inteiro.
   // Reaproveita resolveFileUrl/downloadBinary (mesmas usadas em files:download-missing)
-  // e a mesma convenção de pasta (getAutoMediaDir com fallback para o nome do álbum).
-  ipcMain.handle('media:download-file', async (_, { url, albumName, filesBaseUrl, token } = {}) => {
+  // e a mesma pasta do download do álbum inteiro ("ANO - Álbum", ver resolveDownloadFolder).
+  ipcMain.handle('media:download-file', async (_, { url, albumId, albumName, filesBaseUrl, token } = {}) => {
     if (!url) return null;
     const name = safeBasename(url);
     if (!name) return null;
     try {
       const resolvedUrl = resolveFileUrl(url, filesBaseUrl);
       if (!resolvedUrl) return null;
-      const dest = path.join(getAutoMediaDir(albumName || null, true), name);
+      const folder = resolveDownloadFolder({ url, albumId, albumName });
+      const dest = path.join(getAutoMediaDir(folder, true), name);
       const hdrs = token ? { 'Api-Token': token } : {};
       const ok = await downloadBinary(resolvedUrl, dest, hdrs, false);
       if (!ok) return null;
